@@ -65,7 +65,7 @@ export function QrScannerPanel({ onLookup, loading }: QrScannerPanelProps) {
           .stop()
           .then(() => instance.clear())
           .catch(() => {
-            // Ignore cleanup errors if already stopped
+            // Ignore cleanup errors
           });
       }
     };
@@ -83,17 +83,21 @@ export function QrScannerPanel({ onLookup, loading }: QrScannerPanelProps) {
   }
 
   return (
-    <section className="card">
+    <section className="card border-2 border-gray-200/90 dark:border-navy-700">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <QrCode className="h-6 w-6 text-brand-700" />
-          <h2 className="text-lg font-bold text-gray-900">{strings.scanQR}</h2>
+          <QrCode className="h-6 w-6 text-agri-crop dark:text-agri-gold" />
+          <h2 className="text-lg font-black text-gray-900 dark:text-gray-100">{strings.scanQR}</h2>
         </div>
 
         <button
           type="button"
           onClick={() => setCameraActive((prev) => !prev)}
-          className={cameraActive ? "btn-danger py-2.5 text-sm" : "btn-secondary py-2.5 text-sm"}
+          className={
+            cameraActive
+              ? "btn-danger py-2.5 text-sm"
+              : "btn-secondary py-2.5 text-sm dark:border-navy-700 dark:text-agri-yellow"
+          }
         >
           {cameraActive ? (
             <>
@@ -112,14 +116,14 @@ export function QrScannerPanel({ onLookup, loading }: QrScannerPanelProps) {
       {cameraError && (
         <div
           role="alert"
-          className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900"
+          className="mb-4 rounded-lg border border-amber-300 bg-amber-50 dark:bg-navy-900 dark:border-amber-700 p-3 text-sm font-medium text-amber-900 dark:text-agri-gold"
         >
           {cameraError}
         </div>
       )}
 
       {cameraActive && (
-        <div className="mb-4 overflow-hidden rounded-xl border-2 border-brand-600 bg-black">
+        <div className="mb-4 overflow-hidden rounded-xl border-2 border-agri-crop dark:border-agri-gold bg-black">
           <div id={readerElementId} className="mx-auto max-w-sm" />
         </div>
       )}
@@ -132,7 +136,7 @@ export function QrScannerPanel({ onLookup, loading }: QrScannerPanelProps) {
           <input
             id="manual-token-input"
             type="text"
-            className="input text-lg font-semibold uppercase tracking-wide"
+            className="input text-lg font-bold uppercase tracking-wider"
             placeholder={strings.tokenPlaceholder}
             value={tokenQuery}
             onChange={(e) => {
@@ -141,14 +145,16 @@ export function QrScannerPanel({ onLookup, loading }: QrScannerPanelProps) {
             }}
           />
           {validationError && (
-            <p className="mt-1 text-sm font-medium text-red-600">{validationError}</p>
+            <p className="mt-1 text-sm font-semibold text-red-600 dark:text-red-400">
+              {validationError}
+            </p>
           )}
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="btn-primary min-h-[52px] px-8 text-lg font-bold"
+          className="btn-primary min-h-[52px] px-8 text-lg font-black"
         >
           <Search className="h-5 w-5" />
           {strings.lookupToken}

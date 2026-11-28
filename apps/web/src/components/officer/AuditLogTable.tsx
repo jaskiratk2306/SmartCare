@@ -47,9 +47,9 @@ export function AuditLogTable({
   }
 
   return (
-    <section className="card">
+    <section className="card border-2 border-gray-200/90 dark:border-navy-700">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-lg font-bold text-gray-900">
+        <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
           {strings.auditLog} ({total})
         </h2>
       </div>
@@ -98,28 +98,28 @@ export function AuditLogTable({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-gray-200 text-xs font-semibold uppercase text-gray-500">
+                <tr className="border-b border-gray-200 text-xs font-semibold uppercase text-gray-500 dark:border-navy-700 dark:text-gray-400">
                   <th className="py-3 pr-4">{strings.tokenNumber}</th>
                   <th className="py-3 pr-4">{strings.auditAction}</th>
                   <th className="py-3 pr-4">{strings.auditPerformedBy}</th>
                   <th className="py-3">{strings.auditTimestamp}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-navy-700">
                 {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-gray-50">
-                    <td className="py-3 pr-4 font-semibold text-gray-900">{log.tokenNumber}</td>
-                    <td className="py-3 pr-4 font-mono text-xs text-gray-700">{log.action}</td>
-                    <td className="py-3 pr-4 text-gray-600">{log.performedBy}</td>
-                    <td className="py-3 text-gray-500">{formatDateTime(log.timestamp)}</td>
+                  <tr key={log.id} className="hover:bg-gray-50 dark:hover:bg-navy-750 transition-colors">
+                    <td className="py-3 pr-4 font-bold text-gray-900 dark:text-agri-gold">{log.tokenNumber}</td>
+                    <td className="py-3 pr-4 font-mono text-xs text-gray-700 dark:text-gray-300">{log.action}</td>
+                    <td className="py-3 pr-4 text-gray-600 dark:text-gray-400">{log.performedBy}</td>
+                    <td className="py-3 text-gray-500 dark:text-gray-400">{formatDateTime(log.timestamp)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4 text-sm">
-            <span className="text-gray-500">
+          <div className="mt-4 flex items-center justify-between border-t border-gray-100 dark:border-navy-700 pt-4 text-sm">
+            <span className="text-gray-500 dark:text-gray-400">
               Page {page} of {totalPages}
             </span>
             <div className="flex gap-2">

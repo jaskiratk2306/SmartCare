@@ -5,6 +5,7 @@ import { LogOut, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { clearAuth, getAuth, StoredAuth } from "@/lib/auth";
 import { strings } from "@/lib/i18n";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -28,15 +29,21 @@ export function AppShell({ children, title, navItems = [] }: AppShellProps) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white shadow-sm">
+      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur shadow-sm transition-colors dark:border-navy-700 dark:bg-navy-900/95">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
-            <span className="text-2xl" role="img" aria-label="Wheat">
+            <span
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-agri-crop/15 text-2xl border border-agri-crop/30 dark:bg-navy-800 dark:border-agri-gold/40"
+              role="img"
+              aria-label="Wheat"
+            >
               🌾
             </span>
             <div>
-              <h1 className="text-base font-bold leading-tight text-gray-900">{title}</h1>
-              <p className="text-xs text-gray-500">{strings.appSubtitle}</p>
+              <h1 className="text-base font-extrabold leading-tight text-gray-900 dark:text-gray-100">
+                {title}
+              </h1>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{strings.appSubtitle}</p>
             </div>
           </div>
 
@@ -45,22 +52,28 @@ export function AppShell({ children, title, navItems = [] }: AppShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-navy-800 dark:hover:text-agri-gold"
               >
                 {item.label}
               </Link>
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {auth && (
-              <span className="hidden text-sm text-gray-600 md:block">
-                <span className="font-medium">{auth.username}</span>
+              <span className="hidden text-sm text-gray-600 dark:text-gray-300 md:block">
+                <span className="font-bold">{auth.username}</span>
                 {auth.centreName && (
-                  <span className="ml-1 text-xs text-gray-400">({auth.centreName})</span>
+                  <span className="ml-1 text-xs text-gray-400 dark:text-gray-400">
+                    ({auth.centreName})
+                  </span>
                 )}
               </span>
             )}
+
+            {/* Dark Mode Theme Toggle */}
+            <ThemeToggle />
+
             <button
               onClick={handleLogout}
               className="btn-secondary hidden py-2 text-sm md:inline-flex"
@@ -70,7 +83,7 @@ export function AppShell({ children, title, navItems = [] }: AppShellProps) {
               {strings.logout}
             </button>
             <button
-              className="rounded-lg p-2 md:hidden"
+              className="rounded-lg p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-navy-800 md:hidden"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Menu"
             >
@@ -80,20 +93,24 @@ export function AppShell({ children, title, navItems = [] }: AppShellProps) {
         </div>
 
         {menuOpen && (
-          <div className="border-t border-gray-200 bg-white px-4 pb-4 md:hidden">
+          <div className="border-t border-gray-200 bg-white px-4 pb-4 dark:border-navy-700 dark:bg-navy-900 md:hidden">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="block py-2 text-sm font-medium text-gray-700"
+                className="block py-2 text-sm font-medium text-gray-700 dark:text-gray-200"
                 onClick={() => setMenuOpen(false)}
               >
                 {item.label}
               </Link>
             ))}
+            <div className="mt-3 flex items-center justify-between pt-2 border-t border-gray-100 dark:border-navy-700">
+              <span className="text-xs text-gray-500 dark:text-gray-400">Theme</span>
+              <ThemeToggle />
+            </div>
             <button
               onClick={handleLogout}
-              className="mt-2 flex items-center gap-2 text-sm text-red-600"
+              className="mt-3 flex items-center gap-2 text-sm font-semibold text-red-600 dark:text-red-400"
             >
               <LogOut className="h-4 w-4" /> {strings.logout}
             </button>
@@ -103,7 +120,7 @@ export function AppShell({ children, title, navItems = [] }: AppShellProps) {
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
 
-      <footer className="border-t border-gray-200 bg-white py-3 text-center text-xs text-gray-400">
+      <footer className="border-t border-gray-200 bg-white py-3 text-center text-xs text-gray-500 dark:border-navy-800 dark:bg-navy-900 dark:text-gray-400">
         PS-26032 | Dept. of Consumer Affairs | Government of India
       </footer>
     </div>

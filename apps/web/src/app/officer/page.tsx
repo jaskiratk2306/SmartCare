@@ -137,14 +137,14 @@ export default function OfficerPage() {
       <AppShell title={strings.officerDashboard}>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">{strings.officerDashboard}</h2>
-            <p className="text-sm text-gray-500">
+            <h2 className="text-2xl font-black text-gray-900 dark:text-gray-100">{strings.officerDashboard}</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Real-time procurement load, throughput, and compliance audit trail
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="centre-selector" className="text-sm font-medium text-gray-700">
+            <label htmlFor="centre-selector" className="text-sm font-semibold text-gray-700 dark:text-gray-300">
               {strings.selectCentre}:
             </label>
             <select
@@ -154,7 +154,7 @@ export default function OfficerPage() {
                 setSelectedCentreId(e.target.value);
                 setLogFilters((prev) => ({ ...prev, page: 1 }));
               }}
-              className="input w-auto py-2 text-sm font-semibold"
+              className="input w-auto py-2 text-sm font-bold"
             >
               <option value="all">{strings.allCentres}</option>
               {centres.map((c) => (

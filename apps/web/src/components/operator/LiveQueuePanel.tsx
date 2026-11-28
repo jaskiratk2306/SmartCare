@@ -20,12 +20,12 @@ export function LiveQueuePanel({
   onSelectToken,
 }: LiveQueuePanelProps) {
   return (
-    <aside className="card flex h-full flex-col">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-gray-900">
+    <aside className="card border-2 border-gray-200/90 dark:border-navy-700 flex h-full flex-col">
+      <div className="mb-4 flex items-center justify-between border-b border-gray-100 dark:border-navy-700 pb-3">
+        <h2 className="text-lg font-black text-gray-900 dark:text-gray-100">
           {strings.liveQueue} ({queue.length})
         </h2>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-agri-crop/15 border border-agri-crop/30 px-3 py-1 text-xs font-bold text-agri-crop dark:bg-navy-900 dark:border-agri-gold/40 dark:text-agri-gold">
           <Radio className="h-3.5 w-3.5 animate-pulse" />
           {strings.liveConnected}
         </span>
@@ -38,7 +38,7 @@ export function LiveQueuePanel({
       ) : queue.length === 0 ? (
         <EmptyState message={strings.noData} />
       ) : (
-        <div className="max-h-[600px] space-y-2 overflow-y-auto pr-1">
+        <div className="max-h-[620px] space-y-2 overflow-y-auto pr-1">
           {queue.map((entry) => {
             const isSelected = entry.tokenId === selectedTokenId;
             return (
@@ -47,19 +47,21 @@ export function LiveQueuePanel({
                 type="button"
                 onClick={() => onSelectToken(entry.tokenId)}
                 className={cn(
-                  "flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition hover:bg-gray-50",
+                  "flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition",
                   isSelected
-                    ? "border-2 border-brand-600 bg-brand-50/50"
-                    : "border-gray-200 bg-white"
+                    ? "border-2 border-agri-crop bg-[#F7FAEE] dark:border-agri-gold dark:bg-navy-750 shadow-sm"
+                    : "border-gray-200 bg-white hover:bg-stone-50 dark:border-navy-700 dark:bg-navy-850 dark:hover:bg-navy-700"
                 )}
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-900 text-sm font-bold text-white">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-950 dark:bg-navy-900 border border-gray-700 dark:border-navy-600 text-sm font-extrabold text-agri-gold">
                     #{entry.position}
                   </span>
                   <div>
-                    <p className="text-base font-bold text-gray-900">{entry.tokenNumber}</p>
-                    <p className="text-xs text-gray-600">
+                    <p className="text-base font-extrabold text-gray-900 dark:text-gray-100">
+                      {entry.tokenNumber}
+                    </p>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
                       {entry.farmerName} • {formatCrop(entry.crop)}
                     </p>
                   </div>
@@ -69,7 +71,7 @@ export function LiveQueuePanel({
                   <span className={cn("badge", stageColor(entry.stage))}>
                     {formatStage(entry.stage)}
                   </span>
-                  <span className="text-xs font-semibold text-gray-500">
+                  <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
                     {strings.eta}: {formatMinutes(entry.etaMinutes)}
                   </span>
                 </div>
