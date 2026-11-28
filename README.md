@@ -1,0 +1,97 @@
+# Smart Procurement Scheduling & Queue Management Platform
+
+**PS-26032 | Dept. of Consumer Affairs**
+
+Monorepo for the **Operator Console** (`/operator`) and **Officer Dashboard** (`/officer`), backed by shared TypeScript contracts and a live Express + Socket.io mock server.
+
+---
+
+## Monorepo Structure
+
+| Path | Description |
+|------|-------------|
+| `apps/web` | Next.js 14 (App Router, TypeScript, Tailwind CSS, Socket.io client, Recharts, `html5-qrcode`, Zod) |
+| `services/mock-server` | Express + Socket.io mock API server (3 centres, 40 farmers, 40 tokens, auto-progression every 8s) |
+| `packages/contracts` | Shared TypeScript types for all REST endpoints and Socket.io events |
+| `docs/` | [API_CONTRACT.md](docs/API_CONTRACT.md) and [CONTRIBUTING.md](docs/CONTRIBUTING.md) |
+
+---
+
+## Prerequisites
+
+- **Node.js** 18+
+- **pnpm** 9+ (`npm install -g pnpm`)
+
+---
+
+## Quick Start
+
+```bash
+# 1. Install all workspace dependencies
+pnpm install
+
+# 2. Configure frontend environment (already pre-created at apps/web/.env.local)
+cp .env.example apps/web/.env.local
+
+# 3. Build shared contracts (required before first typecheck/build)
+pnpm --filter contracts build
+
+# 4. Run mock server (port 4000) and Next.js frontend (port 3000) together
+pnpm dev
+```
+
+Open `http://localhost:3000` (redirects to `/login`).
+
+---
+
+## Demo Credentials
+
+| Username | Password | Role | Assigned Centre |
+|----------|----------|------|-----------------|
+| `op1` | `password` | `operator` | Mandi Centre Ludhiana (`centre-1`) |
+| `op2` | `password` | `operator` | Mandi Centre Amritsar (`centre-2`) |
+| `op3` | `password` | `operator` | Mandi Centre Patiala (`centre-3`) |
+| `officer1` | `password` | `officer` | All Centres |
+| `officer2` | `password` | `officer` | All Centres |
+
+---
+
+## Key Features
+
+### 1. Operator Console (`/operator`)
+- Role-protected for `operator`
+- QR code scanner (`html5-qrcode`) with manual token-number fallback (e.g. `WHT-0001`, `PDY-0002`, `MST-0003`)
+- Token details card (farmer name, crop, quantity, slot time, token number, weight, quality grade)
+- Large, high-contrast stage buttons: `Queued` → `Gate In` → `Weighment` (weight input) → `Quality Assay` (Pass/Fail + Grade A/B/C) → `Accepted` / `Rejected`
+- Live Queue panel updated in real time via Socket.io (`queue:update`, `token:stage_changed`)
+
+### 2. Officer Dashboard (`/officer`)
+- Role-protected for `officer`
+- Centre selector (`All Centres` or individual mandi)
+- Congestion alert banner when load reaches $\ge 85\%$ of capacity (live via `alert:congestion`)
+- KPI cards: Centre Load, Throughput / Hour, Avg. Waiting Time, Queue Length
+- Recharts visualizations: Arrivals vs Capacity, Waiting Time Trend, Throughput by Centre
+- Paginated Audit Log table with action/token/user and date-range filters
+
+---
+
+## Environment Variables
+
+See `.env.example`:
+
+- `NEXT_PUBLIC_API_BASE_URL` — Backend API base URL (default: `http://localhost:4000`)
+- `NEXT_PUBLIC_SOCKET_URL` — Socket.io server URL (default: `http://localhost:4000`)
+
+All API calls go exclusively through `apps/web/src/lib/api.ts`, making it seamless to swap the mock server for the production backend.
+
+---
+
+## Scripts
+
+```bash
+pnpm dev        # Run mock-server + web concurrently
+pnpm lint       # Run ESLint across workspace packages
+pnpm typecheck  # Run TypeScript type checks across workspace packages
+pnpm build      # Build contracts and Next.js production bundle
+pnpm format     # Format files with Prettier
+```
