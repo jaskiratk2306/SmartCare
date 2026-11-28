@@ -104,7 +104,7 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
     <section className="card border-2 border-gray-200/90 dark:border-navy-700">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-gray-100 dark:border-navy-700 pb-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-agri-gold">
+          <p className="text-xs font-bold uppercase tracking-wider text-forest-pine dark:text-forest-mint">
             {strings.tokenNumber}
           </p>
           <h2 className="text-3xl font-black tracking-tight text-gray-900 dark:text-gray-50">
@@ -118,19 +118,19 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
       </div>
 
       <dl className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-xl bg-stone-100/70 p-3.5 border border-stone-200/60 dark:bg-navy-900 dark:border-navy-700">
+        <div className="rounded-xl bg-forest-mint/20 p-3.5 border border-forest-mint/50 dark:bg-navy-900 dark:border-navy-700">
           <dt className="text-xs font-semibold text-gray-500 dark:text-gray-400">{strings.farmerName}</dt>
           <dd className="mt-1 text-base font-bold text-gray-900 dark:text-gray-100">{token.farmerName}</dd>
         </div>
-        <div className="rounded-xl bg-stone-100/70 p-3.5 border border-stone-200/60 dark:bg-navy-900 dark:border-navy-700">
+        <div className="rounded-xl bg-forest-mint/20 p-3.5 border border-forest-mint/50 dark:bg-navy-900 dark:border-navy-700">
           <dt className="text-xs font-semibold text-gray-500 dark:text-gray-400">{strings.crop}</dt>
           <dd className="mt-1 text-base font-bold text-gray-900 dark:text-gray-100">{formatCrop(token.crop)}</dd>
         </div>
-        <div className="rounded-xl bg-stone-100/70 p-3.5 border border-stone-200/60 dark:bg-navy-900 dark:border-navy-700">
+        <div className="rounded-xl bg-forest-mint/20 p-3.5 border border-forest-mint/50 dark:bg-navy-900 dark:border-navy-700">
           <dt className="text-xs font-semibold text-gray-500 dark:text-gray-400">{strings.quantity}</dt>
-          <dd className="mt-1 text-base font-bold text-gray-900 dark:text-agri-gold">{token.quantity} Qtl</dd>
+          <dd className="mt-1 text-base font-bold text-forest-pine dark:text-forest-mint">{token.quantity} Qtl</dd>
         </div>
-        <div className="rounded-xl bg-stone-100/70 p-3.5 border border-stone-200/60 dark:bg-navy-900 dark:border-navy-700">
+        <div className="rounded-xl bg-forest-mint/20 p-3.5 border border-forest-mint/50 dark:bg-navy-900 dark:border-navy-700">
           <dt className="text-xs font-semibold text-gray-500 dark:text-gray-400">{strings.slotTime}</dt>
           <dd className="mt-1 text-sm font-bold text-gray-900 dark:text-gray-200">
             {formatDateTime(token.slotTime)}
@@ -139,7 +139,7 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
       </dl>
 
       {(token.weight !== undefined || token.qualityGrade !== undefined) && (
-        <div className="mb-6 flex flex-wrap gap-4 rounded-xl border border-agri-gold/30 bg-[#FFFBEB] dark:bg-navy-900 dark:border-agri-gold/40 p-3.5 text-sm">
+        <div className="mb-6 flex flex-wrap gap-4 rounded-xl border border-forest-sage/40 bg-forest-mint/20 dark:bg-navy-900 dark:border-forest-sage/40 p-3.5 text-sm">
           {token.weight !== undefined && (
             <div>
               <span className="text-gray-500 dark:text-gray-400">{strings.weight}: </span>
@@ -164,7 +164,7 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
             type="button"
             disabled={updating}
             onClick={handleGateIn}
-            className="btn-primary min-h-[64px] w-full text-xl font-black bg-agri-earth hover:bg-agri-earth-hover text-white shadow-md dark:bg-agri-earth dark:hover:bg-agri-earth-hover"
+            className="btn-primary min-h-[64px] w-full text-xl font-black bg-forest-pine hover:bg-forest-pine-hover text-white shadow-md"
           >
             <LogIn className="h-6 w-6" />
             {strings.gateIn}
@@ -174,10 +174,10 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
         {token.stage === "gate_in" && (
           <form
             onSubmit={handleWeighment}
-            className="space-y-4 rounded-xl bg-amber-50/90 dark:bg-navy-900 p-4 border-2 border-agri-gold/50 dark:border-agri-gold/60"
+            className="space-y-4 rounded-xl bg-forest-mint/30 dark:bg-navy-900 p-4 border-2 border-forest-sage/50"
           >
             <div>
-              <label htmlFor="weight-input" className="label mb-1 text-base font-bold text-gray-900 dark:text-agri-gold">
+              <label htmlFor="weight-input" className="label mb-1 text-base font-bold text-forest-pine dark:text-forest-mint">
                 {strings.enterWeight}
               </label>
               <input
@@ -194,15 +194,15 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
                 }}
               />
               {weightError && (
-                <p className="mt-1 text-sm font-semibold text-red-600 dark:text-red-400">{weightError}</p>
+                <p className="mt-1 text-sm font-semibold text-forest-crimson">{weightError}</p>
               )}
             </div>
             <button
               type="submit"
               disabled={updating}
-              className="btn-gold min-h-[64px] w-full text-xl font-black shadow-md"
+              className="btn-sage min-h-[64px] w-full text-xl font-black shadow-md"
             >
-              <Scale className="h-6 w-6 text-navy-950" />
+              <Scale className="h-6 w-6 text-forest-pine" />
               {strings.weighment}
             </button>
           </form>
@@ -211,7 +211,7 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
         {token.stage === "weighment" && (
           <form
             onSubmit={handleQualityAssay}
-            className="space-y-4 rounded-xl bg-green-50/70 dark:bg-navy-900 p-4 border-2 border-agri-crop/40 dark:border-agri-crop/60"
+            className="space-y-4 rounded-xl bg-forest-mint/30 dark:bg-navy-900 p-4 border-2 border-forest-sage/50"
           >
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -223,7 +223,7 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
                 className={cn(
                   "min-h-[56px] rounded-lg border-2 text-lg font-black transition",
                   passed
-                    ? "border-agri-crop bg-agri-crop text-white shadow-md dark:border-agri-crop dark:bg-agri-crop"
+                    ? "border-forest-pine bg-forest-pine text-white shadow-md dark:border-forest-sage dark:bg-forest-pine"
                     : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-navy-700 dark:bg-navy-800 dark:text-gray-200"
                 )}
               >
@@ -238,7 +238,7 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
                 className={cn(
                   "min-h-[56px] rounded-lg border-2 text-lg font-black transition",
                   !passed
-                    ? "border-red-600 bg-red-600 text-white shadow-md dark:bg-red-700"
+                    ? "border-forest-crimson bg-forest-crimson text-white shadow-md"
                     : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-navy-700 dark:bg-navy-800 dark:text-gray-200"
                 )}
               >
@@ -248,7 +248,7 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
 
             {passed && (
               <div>
-                <p className="label mb-2 text-base font-bold dark:text-agri-yellow">{strings.grade}</p>
+                <p className="label mb-2 text-base font-bold dark:text-forest-mint">{strings.grade}</p>
                 <div className="grid grid-cols-3 gap-3">
                   {(["A", "B", "C"] as const).map((g) => (
                     <button
@@ -258,7 +258,7 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
                       className={cn(
                         "min-h-[52px] rounded-lg border-2 text-lg font-black transition",
                         grade === g
-                          ? "border-agri-crop bg-agri-crop text-white dark:border-agri-gold dark:bg-agri-gold dark:text-navy-950"
+                          ? "border-forest-pine bg-forest-pine text-white dark:border-forest-sage dark:bg-forest-sage dark:text-forest-pine"
                           : "border-gray-300 bg-white text-gray-800 hover:bg-gray-50 dark:border-navy-700 dark:bg-navy-800 dark:text-gray-200"
                       )}
                     >
@@ -284,15 +284,15 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
             </div>
 
             {assayError && (
-              <p className="text-sm font-semibold text-red-600 dark:text-red-400">{assayError}</p>
+              <p className="text-sm font-semibold text-forest-crimson">{assayError}</p>
             )}
 
             <button
               type="submit"
               disabled={updating}
-              className="btn-primary min-h-[64px] w-full text-xl font-black bg-agri-crop hover:bg-agri-crop-hover shadow-md"
+              className="btn-sage min-h-[64px] w-full text-xl font-black shadow-md"
             >
-              <FlaskConical className="h-6 w-6" />
+              <FlaskConical className="h-6 w-6 text-forest-pine" />
               {strings.qualityAssay}
             </button>
           </form>
@@ -304,7 +304,7 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
               type="button"
               disabled={updating}
               onClick={() => handleFinalDecision(true)}
-              className="btn-primary min-h-[68px] bg-agri-crop text-xl font-black hover:bg-agri-crop-hover shadow-md"
+              className="btn-primary min-h-[68px] bg-forest-pine text-xl font-black hover:bg-forest-pine-hover shadow-md"
             >
               <CheckCircle2 className="h-6 w-6" />
               {strings.accepted}
@@ -326,14 +326,14 @@ export function TokenDetailsCard({ token, updating, onAdvanceStage }: TokenDetai
             className={cn(
               "flex items-center justify-center gap-3 rounded-xl border-2 p-5 text-lg font-black shadow-sm",
               token.stage === "accepted"
-                ? "border-green-300 bg-green-50 text-green-900 dark:border-green-600/60 dark:bg-green-950/40 dark:text-green-300"
-                : "border-red-300 bg-red-50 text-red-900 dark:border-red-600/60 dark:bg-red-950/40 dark:text-red-300"
+                ? "border-forest-sage bg-forest-mint text-forest-pine dark:border-forest-sage dark:bg-forest-pine/60 dark:text-forest-mint"
+                : "border-forest-crimson bg-forest-crimson/15 text-forest-cardinal dark:border-forest-crimson dark:bg-forest-cardinal/30 dark:text-forest-crimson"
             )}
           >
             {token.stage === "accepted" ? (
-              <CheckCircle2 className="h-6 w-6 text-green-700 dark:text-green-400" />
+              <CheckCircle2 className="h-6 w-6 text-forest-pine dark:text-forest-mint" />
             ) : (
-              <XCircle className="h-6 w-6 text-red-700 dark:text-red-400" />
+              <XCircle className="h-6 w-6 text-forest-crimson" />
             )}
             <span>
               {strings.completedStatus}: {formatStage(token.stage)}

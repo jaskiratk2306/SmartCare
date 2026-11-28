@@ -25,8 +25,8 @@ export function LiveQueuePanel({
         <h2 className="text-lg font-black text-gray-900 dark:text-gray-100">
           {strings.liveQueue} ({queue.length})
         </h2>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-agri-crop/15 border border-agri-crop/30 px-3 py-1 text-xs font-bold text-agri-crop dark:bg-navy-900 dark:border-agri-gold/40 dark:text-agri-gold">
-          <Radio className="h-3.5 w-3.5 animate-pulse" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-mint border border-forest-sage/40 px-3 py-1 text-xs font-black text-forest-pine dark:bg-navy-900 dark:border-forest-sage dark:text-forest-mint">
+          <Radio className="h-3.5 w-3.5 animate-pulse text-forest-pine dark:text-forest-mint" />
           {strings.liveConnected}
         </span>
       </div>
@@ -49,12 +49,12 @@ export function LiveQueuePanel({
                 className={cn(
                   "flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition",
                   isSelected
-                    ? "border-2 border-agri-crop bg-[#F7FAEE] dark:border-agri-gold dark:bg-navy-750 shadow-sm"
+                    ? "border-2 border-forest-pine bg-forest-mint/50 dark:border-forest-sage dark:bg-navy-750 shadow-sm"
                     : "border-gray-200 bg-white hover:bg-stone-50 dark:border-navy-700 dark:bg-navy-850 dark:hover:bg-navy-700"
                 )}
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-950 dark:bg-navy-900 border border-gray-700 dark:border-navy-600 text-sm font-extrabold text-agri-gold">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-forest-pine text-sm font-extrabold text-forest-mint">
                     #{entry.position}
                   </span>
                   <div>

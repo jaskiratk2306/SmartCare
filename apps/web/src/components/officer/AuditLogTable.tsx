@@ -108,7 +108,7 @@ export function AuditLogTable({
               <tbody className="divide-y divide-gray-100 dark:divide-navy-700">
                 {logs.map((log) => (
                   <tr key={log.id} className="hover:bg-gray-50 dark:hover:bg-navy-750 transition-colors">
-                    <td className="py-3 pr-4 font-bold text-gray-900 dark:text-agri-gold">{log.tokenNumber}</td>
+                    <td className="py-3 pr-4 font-bold text-forest-pine dark:text-forest-mint">{log.tokenNumber}</td>
                     <td className="py-3 pr-4 font-mono text-xs text-gray-700 dark:text-gray-300">{log.action}</td>
                     <td className="py-3 pr-4 text-gray-600 dark:text-gray-400">{log.performedBy}</td>
                     <td className="py-3 text-gray-500 dark:text-gray-400">{formatDateTime(log.timestamp)}</td>

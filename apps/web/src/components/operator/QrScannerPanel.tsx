@@ -86,7 +86,7 @@ export function QrScannerPanel({ onLookup, loading }: QrScannerPanelProps) {
     <section className="card border-2 border-gray-200/90 dark:border-navy-700">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <QrCode className="h-6 w-6 text-agri-crop dark:text-agri-gold" />
+          <QrCode className="h-6 w-6 text-forest-pine dark:text-forest-mint" />
           <h2 className="text-lg font-black text-gray-900 dark:text-gray-100">{strings.scanQR}</h2>
         </div>
 
@@ -96,7 +96,7 @@ export function QrScannerPanel({ onLookup, loading }: QrScannerPanelProps) {
           className={
             cameraActive
               ? "btn-danger py-2.5 text-sm"
-              : "btn-secondary py-2.5 text-sm dark:border-navy-700 dark:text-agri-yellow"
+              : "btn-secondary py-2.5 text-sm dark:border-navy-700 dark:text-forest-mint"
           }
         >
           {cameraActive ? (
@@ -116,14 +116,14 @@ export function QrScannerPanel({ onLookup, loading }: QrScannerPanelProps) {
       {cameraError && (
         <div
           role="alert"
-          className="mb-4 rounded-lg border border-amber-300 bg-amber-50 dark:bg-navy-900 dark:border-amber-700 p-3 text-sm font-medium text-amber-900 dark:text-agri-gold"
+          className="mb-4 rounded-lg border border-amber-300 bg-amber-50 dark:bg-navy-900 dark:border-amber-700 p-3 text-sm font-medium text-amber-900 dark:text-forest-mint"
         >
           {cameraError}
         </div>
       )}
 
       {cameraActive && (
-        <div className="mb-4 overflow-hidden rounded-xl border-2 border-agri-crop dark:border-agri-gold bg-black">
+        <div className="mb-4 overflow-hidden rounded-xl border-2 border-forest-pine dark:border-forest-mint bg-black">
           <div id={readerElementId} className="mx-auto max-w-sm" />
         </div>
       )}
@@ -145,7 +145,7 @@ export function QrScannerPanel({ onLookup, loading }: QrScannerPanelProps) {
             }}
           />
           {validationError && (
-            <p className="mt-1 text-sm font-semibold text-red-600 dark:text-red-400">
+            <p className="mt-1 text-sm font-semibold text-forest-crimson">
               {validationError}
             </p>
           )}

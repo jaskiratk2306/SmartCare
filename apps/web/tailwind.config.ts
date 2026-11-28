@@ -10,40 +10,39 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // User's custom palette from image
-        agri: {
-          gold: "#F4BF35",       // Color 1: Warm Harvest Gold
-          "gold-hover": "#DEAC2A",
-          yellow: "#EEDB5E",     // Color 2: Sunlight Wheat / Soft Yellow
-          "yellow-hover": "#DCC84B",
-          crop: "#729618",       // Color 3: Fresh Crop Green
-          "crop-hover": "#628214",
-          earth: "#577624",      // Color 4: Deep Earth / Forest Green
-          "earth-hover": "#47611D",
+        // Enchanted Forest Palette
+        forest: {
+          crimson: "#EF233C",    // Color 1: Bright Crimson Red
+          mint: "#D5F2E3",       // Color 2: Pale Mint / Sage Wash
+          sage: "#73BA9B",       // Color 3: Muted Jade / Seafoam Green
+          pine: "#003E1F",       // Color 4: Deep Pine / Forest Green
+          cardinal: "#D90429",   // Color 5: Deep Cardinal Red
+          "pine-hover": "#002D16",
+          "sage-hover": "#62A789",
+          "crimson-hover": "#D31B32",
         },
-        // Blue palette tailored for Dark Mode
+        // Blue & Midnight Slate tailored for Dark Mode
         navy: {
-          950: "#070D1E",        // Deepest dark mode body bg
-          900: "#0B132B",        // Dark mode primary surface bg
-          850: "#0F1A38",
-          800: "#111D38",        // Dark mode card bg
-          750: "#162547",
-          700: "#1A2D54",        // Dark mode borders / dividers
-          600: "#233B6C",        // Dark mode subtle hover / active
-          500: "#2563EB",        // Dark mode accent royal blue
-          400: "#3B82F6",        // Electric blue highlight
-          300: "#60A5FA",        // Light blue
+          950: "#060D1A",        // Deepest dark mode background
+          900: "#0A1325",        // Dark mode surface
+          850: "#0E1A32",
+          800: "#11203E",        // Dark mode card background
+          750: "#16274B",
+          700: "#1B305C",        // Dark mode borders
+          600: "#24407B",
+          500: "#2B52A1",
+          400: "#3B82F6",        // Accent electric blue
+          300: "#60A5FA",
           200: "#93C5FD",
           100: "#DBEAFE",
         },
-        // Retain brand references pointing to user palette
+        // Brand mapping
         brand: {
-          50: "#F7FAEE",
-          100: "#EDF5D6",
-          500: "#729618",
-          600: "#577624",
-          700: "#47611D",
-          900: "#2B3C10",
+          50: "#EAF9F1",
+          100: "#D5F2E3",
+          500: "#73BA9B",
+          600: "#003E1F",
+          700: "#002D16",
         },
       },
       fontFamily: {

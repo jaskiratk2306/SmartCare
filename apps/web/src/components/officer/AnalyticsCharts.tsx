@@ -44,8 +44,8 @@ export function AnalyticsCharts({
                 <YAxis tick={{ fontSize: 11, fill: "#94A3B8" }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0B132B",
-                    borderColor: "#1A2D54",
+                    backgroundColor: "#0A1325",
+                    borderColor: "#1B305C",
                     borderRadius: "8px",
                     color: "#F8FAFC",
                     fontSize: "12px",
@@ -55,13 +55,13 @@ export function AnalyticsCharts({
                 <Bar
                   dataKey="value"
                   name={strings.arrivalsLabel}
-                  fill="#729618" // Palette Color 3: Fresh Crop Green
+                  fill="#73BA9B" // Palette: Sage Green (#73BA9B)
                   radius={[4, 4, 0, 0]}
                 />
                 <Bar
                   dataKey="capacity"
                   name={strings.capacityLabel}
-                  fill="#3B82F6" // Dark Mode Blue
+                  fill="#003E1F" // Palette: Deep Pine Green (#003E1F)
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>
@@ -86,8 +86,8 @@ export function AnalyticsCharts({
                 <YAxis tick={{ fontSize: 11, fill: "#94A3B8" }} unit="m" />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0B132B",
-                    borderColor: "#1A2D54",
+                    backgroundColor: "#0A1325",
+                    borderColor: "#1B305C",
                     borderRadius: "8px",
                     color: "#F8FAFC",
                     fontSize: "12px",
@@ -97,9 +97,9 @@ export function AnalyticsCharts({
                   type="monotone"
                   dataKey="value"
                   name={strings.kpiAvgWait}
-                  stroke="#F4BF35" // Palette Color 1: Warm Harvest Gold
+                  stroke="#EF233C" // Palette: Crimson Red (#EF233C)
                   strokeWidth={3}
-                  dot={{ r: 4, fill: "#F4BF35" }}
+                  dot={{ r: 4, fill: "#EF233C" }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -129,8 +129,8 @@ export function AnalyticsCharts({
                 <YAxis tick={{ fontSize: 11, fill: "#94A3B8" }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0B132B",
-                    borderColor: "#1A2D54",
+                    backgroundColor: "#0A1325",
+                    borderColor: "#1B305C",
                     borderRadius: "8px",
                     color: "#F8FAFC",
                     fontSize: "12px",
@@ -139,7 +139,7 @@ export function AnalyticsCharts({
                 <Bar
                   dataKey="throughput"
                   name={strings.kpiThroughput}
-                  fill="#2563EB" // Dark Mode Blue
+                  fill="#003E1F" // Palette: Deep Pine Green (#003E1F)
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>

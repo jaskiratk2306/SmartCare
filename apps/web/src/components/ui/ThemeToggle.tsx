@@ -44,11 +44,11 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 shadow-sm transition hover:bg-gray-100 hover:text-gray-900 active:scale-95 dark:border-navy-700 dark:bg-navy-800 dark:text-agri-gold dark:hover:bg-navy-700"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 shadow-sm transition hover:bg-gray-100 hover:text-gray-900 active:scale-95 dark:border-navy-700 dark:bg-navy-800 dark:text-forest-mint dark:hover:bg-navy-700"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
-      {isDark ? <Sun className="h-4 w-4 text-agri-gold" /> : <Moon className="h-4 w-4 text-navy-500" />}
+      {isDark ? <Sun className="h-4 w-4 text-forest-mint" /> : <Moon className="h-4 w-4 text-forest-pine" />}
     </button>
   );
 }

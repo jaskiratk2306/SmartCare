@@ -46,19 +46,18 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-amber-50 via-stone-50 to-green-100 p-4 transition-colors duration-200 dark:from-navy-950 dark:via-navy-900 dark:to-navy-850">
-      {/* Theme toggle in top corner */}
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-[#D5F2E3]/60 via-stone-50 to-[#73BA9B]/20 p-4 transition-colors duration-200 dark:from-navy-950 dark:via-navy-900 dark:to-navy-850">
       <div className="absolute right-4 top-4">
         <ThemeToggle />
       </div>
 
       <div className="mb-8 flex flex-col items-center gap-2 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-agri-crop shadow-lg border-2 border-agri-gold dark:bg-agri-earth dark:border-agri-gold">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-forest-pine shadow-lg border-2 border-forest-mint">
           <span className="text-3xl" role="img" aria-label="Wheat">
             🌾
           </span>
         </div>
-        <h1 className="text-2xl font-black tracking-tight text-gray-900 dark:text-gray-50">
+        <h1 className="text-2xl font-black tracking-tight text-forest-pine dark:text-gray-50">
           {strings.appName}
         </h1>
         <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
@@ -66,7 +65,7 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <div className="card w-full max-w-sm border-2 border-gray-200/80 shadow-md dark:border-navy-700 dark:bg-navy-800">
+      <div className="card w-full max-w-sm border-2 border-gray-200/90 shadow-md dark:border-navy-700 dark:bg-navy-800">
         <h2 className="mb-6 text-xl font-bold text-gray-900 dark:text-gray-100">
           {strings.login}
         </h2>
@@ -74,7 +73,7 @@ export default function LoginPage() {
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700 dark:border-red-900 dark:bg-red-950/70 dark:text-red-300"
+            className="mb-4 rounded-lg border border-forest-crimson/30 bg-forest-crimson/10 p-3 text-sm font-semibold text-forest-cardinal dark:text-forest-crimson"
           >
             {error}
           </div>
@@ -116,10 +115,10 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 rounded-lg bg-stone-100/80 p-3.5 text-xs text-gray-700 dark:border dark:border-navy-700 dark:bg-navy-900/80 dark:text-gray-300">
-          <p className="mb-1.5 font-bold text-gray-900 dark:text-agri-gold">Demo credentials</p>
-          <p className="font-medium">Operator: <span className="font-mono text-agri-earth dark:text-agri-crop">op1</span> / password (Ludhiana)</p>
-          <p className="font-medium">Operator: <span className="font-mono text-agri-earth dark:text-agri-crop">op2</span> / password (Amritsar)</p>
+        <div className="mt-6 rounded-lg bg-forest-mint/30 p-3.5 text-xs text-gray-700 border border-forest-mint dark:border-navy-700 dark:bg-navy-900/80 dark:text-gray-300">
+          <p className="mb-1.5 font-bold text-forest-pine dark:text-forest-mint">Demo credentials</p>
+          <p className="font-medium">Operator: <span className="font-mono text-forest-pine dark:text-forest-sage">op1</span> / password (Ludhiana)</p>
+          <p className="font-medium">Operator: <span className="font-mono text-forest-pine dark:text-forest-sage">op2</span> / password (Amritsar)</p>
           <p className="font-medium">Officer: <span className="font-mono text-navy-500 dark:text-navy-300">officer1</span> / password</p>
         </div>
       </div>

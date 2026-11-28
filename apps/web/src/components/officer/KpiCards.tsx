@@ -26,32 +26,32 @@ export function KpiCards({ kpis }: KpiCardsProps) {
       value: `${loadPercent}%`,
       sub: `${totalLoad} / ${totalCapacity} active`,
       icon: Gauge,
-      highlight: loadPercent >= 85 ? "text-red-600 dark:text-red-400" : "text-agri-crop dark:text-agri-yellow",
-      iconBg: "bg-agri-crop/15 text-agri-crop dark:bg-navy-900 dark:text-agri-gold",
+      highlight: loadPercent >= 85 ? "text-forest-crimson" : "text-forest-pine dark:text-forest-mint",
+      iconBg: "bg-forest-mint text-forest-pine dark:bg-navy-900 dark:text-forest-mint",
     },
     {
       label: strings.kpiThroughput,
       value: `${totalThroughput}`,
       sub: "tokens / hr",
       icon: Activity,
-      highlight: "text-navy-500 dark:text-navy-300",
-      iconBg: "bg-blue-100 text-navy-500 dark:bg-navy-900 dark:text-navy-300",
+      highlight: "text-forest-sage dark:text-forest-sage",
+      iconBg: "bg-forest-mint/50 text-forest-sage dark:bg-navy-900 dark:text-forest-sage",
     },
     {
       label: strings.kpiAvgWait,
       value: formatMinutes(avgWait),
       sub: "current average",
       icon: Clock,
-      highlight: "text-amber-600 dark:text-agri-gold",
-      iconBg: "bg-amber-100 text-amber-700 dark:bg-navy-900 dark:text-agri-gold",
+      highlight: "text-amber-600 dark:text-amber-400",
+      iconBg: "bg-amber-100 text-amber-700 dark:bg-navy-900 dark:text-amber-400",
     },
     {
       label: strings.kpiQueueLength,
       value: `${totalQueue}`,
       sub: "tokens in progress",
       icon: Users,
-      highlight: "text-agri-earth dark:text-agri-crop",
-      iconBg: "bg-green-100 text-agri-earth dark:bg-navy-900 dark:text-agri-crop",
+      highlight: "text-forest-pine dark:text-forest-mint",
+      iconBg: "bg-forest-mint text-forest-pine dark:bg-navy-900 dark:text-forest-mint",
     },
   ];
 
@@ -71,7 +71,7 @@ export function KpiCards({ kpis }: KpiCardsProps) {
               </p>
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{card.sub}</p>
             </div>
-            <div className={cn("rounded-xl p-3 border border-transparent dark:border-navy-700", card.iconBg)}>
+            <div className={cn("rounded-xl p-3 border border-transparent dark:border-navy-700 shadow-sm", card.iconBg)}>
               <Icon className="h-5 w-5" />
             </div>
           </div>

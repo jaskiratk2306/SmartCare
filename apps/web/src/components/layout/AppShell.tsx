@@ -33,14 +33,14 @@ export function AppShell({ children, title, navItems = [] }: AppShellProps) {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
             <span
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-agri-crop/15 text-2xl border border-agri-crop/30 dark:bg-navy-800 dark:border-agri-gold/40"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-pine text-2xl border border-forest-sage text-forest-mint shadow-sm"
               role="img"
               aria-label="Wheat"
             >
               🌾
             </span>
             <div>
-              <h1 className="text-base font-extrabold leading-tight text-gray-900 dark:text-gray-100">
+              <h1 className="text-base font-extrabold leading-tight text-forest-pine dark:text-gray-100">
                 {title}
               </h1>
               <p className="text-xs text-gray-500 dark:text-gray-400">{strings.appSubtitle}</p>
@@ -52,7 +52,7 @@ export function AppShell({ children, title, navItems = [] }: AppShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-navy-800 dark:hover:text-agri-gold"
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-gray-700 transition hover:bg-forest-mint/50 hover:text-forest-pine dark:text-gray-300 dark:hover:bg-navy-800 dark:hover:text-forest-mint"
               >
                 {item.label}
               </Link>
@@ -62,9 +62,9 @@ export function AppShell({ children, title, navItems = [] }: AppShellProps) {
           <div className="flex items-center gap-2.5">
             {auth && (
               <span className="hidden text-sm text-gray-600 dark:text-gray-300 md:block">
-                <span className="font-bold">{auth.username}</span>
+                <span className="font-bold text-forest-pine dark:text-forest-mint">{auth.username}</span>
                 {auth.centreName && (
-                  <span className="ml-1 text-xs text-gray-400 dark:text-gray-400">
+                  <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">
                     ({auth.centreName})
                   </span>
                 )}
@@ -110,7 +110,7 @@ export function AppShell({ children, title, navItems = [] }: AppShellProps) {
             </div>
             <button
               onClick={handleLogout}
-              className="mt-3 flex items-center gap-2 text-sm font-semibold text-red-600 dark:text-red-400"
+              className="mt-3 flex items-center gap-2 text-sm font-semibold text-forest-crimson"
             >
               <LogOut className="h-4 w-4" /> {strings.logout}
             </button>

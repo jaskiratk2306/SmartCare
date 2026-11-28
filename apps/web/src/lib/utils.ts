@@ -35,13 +35,13 @@ export function stageColor(stage: TokenStage): string {
     gate_in:
       "bg-blue-100 text-blue-900 border border-blue-300 dark:bg-navy-750 dark:text-navy-200 dark:border-navy-500",
     weighment:
-      "bg-[#FFF8E6] text-[#8C6208] border border-[#F4BF35]/60 dark:bg-[#F4BF35]/15 dark:text-agri-gold dark:border-agri-gold/40",
+      "bg-[#D5F2E3] text-[#003E1F] border border-[#73BA9B] dark:bg-[#73BA9B]/20 dark:text-[#D5F2E3] dark:border-[#73BA9B]/60",
     quality_assay:
-      "bg-[#FBFEEB] text-[#506C14] border border-[#729618]/50 dark:bg-[#729618]/20 dark:text-[#EEDB5E] dark:border-[#729618]/60",
+      "bg-[#003E1F]/10 text-[#003E1F] border border-[#003E1F]/30 dark:bg-[#003E1F]/50 dark:text-[#D5F2E3] dark:border-[#73BA9B]/50",
     accepted:
-      "bg-green-100 text-green-900 border border-green-300 dark:bg-green-950/70 dark:text-green-300 dark:border-green-700",
+      "bg-[#003E1F] text-white border border-[#003E1F] dark:bg-[#003E1F] dark:text-[#D5F2E3] dark:border-[#73BA9B]",
     rejected:
-      "bg-red-100 text-red-900 border border-red-300 dark:bg-red-950/70 dark:text-red-300 dark:border-red-700",
+      "bg-[#EF233C]/15 text-[#D90429] border border-[#EF233C] dark:bg-[#D90429]/30 dark:text-[#EF233C] dark:border-[#EF233C]",
   };
   return map[stage] ?? "bg-gray-100 text-gray-800 dark:bg-navy-900 dark:text-gray-200";
 }
@@ -49,10 +49,10 @@ export function stageColor(stage: TokenStage): string {
 export function gradeColor(grade?: QualityGrade): string {
   if (!grade) return "text-gray-500 dark:text-gray-400";
   const map: Record<QualityGrade, string> = {
-    A: "text-agri-crop dark:text-agri-yellow font-extrabold",
-    B: "text-amber-700 dark:text-agri-gold font-bold",
-    C: "text-orange-700 dark:text-orange-400 font-bold",
-    rejected: "text-red-700 dark:text-red-400 font-bold",
+    A: "text-[#003E1F] dark:text-[#73BA9B] font-black",
+    B: "text-[#73BA9B] dark:text-[#D5F2E3] font-bold",
+    C: "text-amber-700 dark:text-amber-400 font-bold",
+    rejected: "text-[#EF233C] dark:text-[#EF233C] font-black",
   };
   return map[grade] ?? "text-gray-500 dark:text-gray-400";
 }
