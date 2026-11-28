@@ -1,0 +1,15 @@
+{
+  "name": "@smartfarmer/contracts",
+  "version": "0.1.0",
+  "description": "Shared TypeScript types for PS-26032 platform API and socket events",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.3"
+  }
+}
