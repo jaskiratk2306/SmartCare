@@ -18,6 +18,10 @@ import {
   ETAPredictResponse,
   PaginatedResponse,
   ApiResponse,
+  FarmerRegistrationRequest,
+  FarmerProfile,
+  LandVerificationPayload,
+  BankVerificationPayload,
 } from "@smartfarmer/contracts";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
@@ -54,10 +58,21 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     },
   });
 
-  const json = (await res.json()) as ApiResponse<T>;
+  const text = await res.text();
+  let json: any;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new ApiError(
+      "SERVER_ERROR",
+      `Backend service returned non-JSON response (${res.status} ${res.statusText || "Error"}). Please ensure the backend server is running.`,
+      res.status
+    );
+  }
 
   if (!json.success) {
-    throw new ApiError(json.code ?? "API_ERROR", json.error, res.status);
+    const errorMsg = json.error || json.message || "An error occurred during the request.";
+    throw new ApiError(json.code ?? "API_ERROR", errorMsg, res.status);
   }
 
   return json.data;
@@ -69,6 +84,57 @@ export const authApi = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+
+  registerFarmer: (body: FarmerRegistrationRequest): Promise<{ token: string; user: any; farmer: FarmerProfile }> =>
+    request<{ token: string; user: any; farmer: FarmerProfile }>("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  me: (): Promise<{ user: any; farmer?: FarmerProfile }> =>
+    request<{ user: any; farmer?: FarmerProfile }>("/api/auth/me"),
+
+  logout: (): Promise<{ success: boolean; message: string }> =>
+    request<{ success: boolean; message: string }>("/api/auth/logout", {
+      method: "POST",
+    }),
+};
+
+export const farmersApi = {
+  getProfile: (): Promise<FarmerProfile> =>
+    request<FarmerProfile>("/api/farmers/profile"),
+
+  updateProfile: (body: Partial<FarmerProfile>): Promise<FarmerProfile> =>
+    request<FarmerProfile>("/api/farmers/profile", {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
+
+  getById: (id: string): Promise<FarmerProfile> =>
+    request<FarmerProfile>(`/api/farmers/${encodeURIComponent(id)}`),
+};
+
+export const integrationsApi = {
+  verifyLand: (body: LandVerificationPayload) =>
+    request<any>("/api/integrations/agency/verify-land", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  verifyBank: (body: BankVerificationPayload) =>
+    request<any>("/api/integrations/banking/verify-account", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  getMspStatus: (params: { tokenNumber?: string; farmerName?: string; quantityQuintals?: number; crop?: string }) => {
+    const q = new URLSearchParams();
+    if (params.tokenNumber) q.set("tokenNumber", params.tokenNumber);
+    if (params.farmerName) q.set("farmerName", params.farmerName);
+    if (params.quantityQuintals) q.set("quantityQuintals", String(params.quantityQuintals));
+    if (params.crop) q.set("crop", params.crop);
+    return request<any>(`/api/integrations/banking/msp-status?${q.toString()}`);
+  },
 };
 
 export const centresApi = {

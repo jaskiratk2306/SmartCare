@@ -191,3 +191,69 @@ export interface PaginatedResponse<T> {
   page: number;
   pageSize: number;
 }
+
+// ── Farmer & Registration Contracts ──────────────────────────
+
+export interface CropItem {
+  cropType: string;
+  acreage?: number;
+  estimatedYield?: number;
+  season?: string;
+}
+
+export interface BankAccountInfo {
+  accountNumber: string;
+  ifscCode: string;
+  bankName: string;
+  accountHolderName: string;
+  isVerified?: boolean;
+}
+
+export interface FarmerRegistrationRequest {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  address: string;
+  state: string;
+  district: string;
+  village: string;
+  landRecordNumber: string;
+  cropDetails?: CropItem[];
+  bankAccountDetails: BankAccountInfo;
+}
+
+export interface FarmerProfile {
+  _id: string;
+  userId: string | { _id: string; name: string; email: string; phone: string; role: string; isVerified: boolean };
+  farmerName: string;
+  mobileNumber: string;
+  address: string;
+  state: string;
+  district: string;
+  village: string;
+  landRecordNumber: string;
+  cropDetails: CropItem[];
+  bankAccountDetails: BankAccountInfo;
+  verificationStatus: "PENDING" | "VERIFIED" | "REJECTED";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LandVerificationPayload {
+  landRecordNumber: string;
+  farmerName: string;
+  state: string;
+  district: string;
+  village: string;
+  farmerId?: string;
+}
+
+export interface BankVerificationPayload {
+  accountNumber: string;
+  ifscCode: string;
+  bankName: string;
+  accountHolderName: string;
+  farmerId?: string;
+}
+

@@ -41,6 +41,33 @@ app.use("/audit-logs", auditLogsRouter);
 app.use("/analytics", analyticsRouter);
 app.use("/predict", predictRouter);
 
+// Forward all /api routes to the backend service (port 5000)
+app.use("/api", async (req, res) => {
+  const targetUrl = `http://127.0.0.1:5000/api${req.url}`;
+  try {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (req.headers.authorization) headers["Authorization"] = req.headers.authorization as string;
+    if (req.headers["x-username"]) headers["x-username"] = req.headers["x-username"] as string;
+
+    const response = await fetch(targetUrl, {
+      method: req.method,
+      headers,
+      body: ["GET", "HEAD"].includes(req.method) ? undefined : JSON.stringify(req.body),
+    });
+
+    const data = await response.json();
+    return res.status(response.status).json(data);
+  } catch (err: any) {
+    return res.status(503).json({
+      success: false,
+      message: `Backend service (port 5000) is unreachable. Run 'pnpm dev' to start all services.`,
+      error: err.message,
+    });
+  }
+});
+
 app.get("/health", (_req, res) => {
   res.json({ success: true, data: { status: "ok", uptime: process.uptime() } });
 });

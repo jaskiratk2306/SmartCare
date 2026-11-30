@@ -1,0 +1,44 @@
+import { Router } from "express";
+import { body } from "express-validator";
+import {
+  triggerSmsNotification,
+  triggerIvrCall,
+  getNotificationHistory,
+} from "../controllers/notificationController";
+import { authenticateJWT } from "../middleware/auth";
+import { validateRequest } from "../middleware/validate";
+
+const router = Router();
+
+// SMS trigger endpoint
+router.post(
+  "/sms",
+  [
+    body("farmerId").notEmpty().withMessage("farmerId is required"),
+    body("mobileNumber")
+      .matches(/^[0-9]{10}$/)
+      .withMessage("Valid 10-digit mobileNumber is required"),
+    body("scenario").notEmpty().withMessage("scenario is required"),
+  ],
+  validateRequest,
+  triggerSmsNotification
+);
+
+// IVR trigger endpoint
+router.post(
+  "/ivr",
+  [
+    body("farmerId").notEmpty().withMessage("farmerId is required"),
+    body("mobileNumber")
+      .matches(/^[0-9]{10}$/)
+      .withMessage("Valid 10-digit mobileNumber is required"),
+    body("type").notEmpty().withMessage("type is required (e.g. BOOKING_STATUS, PROCUREMENT_STATUS)"),
+  ],
+  validateRequest,
+  triggerIvrCall
+);
+
+// Notification history (JWT protected)
+router.get("/history/:farmerId?", authenticateJWT, getNotificationHistory);
+
+export default router;

@@ -10,10 +10,11 @@ Monorepo for the **Operator Console** (`/operator`) and **Officer Dashboard** (`
 
 | Path | Description |
 |------|-------------|
+| `backend` | Production Express + MongoDB REST API server (Auth, Farmers, Integrations, SMS/IVR Notifications) |
 | `apps/web` | Next.js 14 (App Router, TypeScript, Tailwind CSS, Socket.io client, Recharts, `html5-qrcode`, Zod) |
 | `services/mock-server` | Express + Socket.io mock API server (3 centres, 40 farmers, 40 tokens, auto-progression every 8s) |
 | `packages/contracts` | Shared TypeScript types for all REST endpoints and Socket.io events |
-| `docs/` | [API_CONTRACT.md](docs/API_CONTRACT.md) and [CONTRIBUTING.md](docs/CONTRIBUTING.md) |
+| `docs/` | [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md), [API_CONTRACT.md](docs/API_CONTRACT.md) and [CONTRIBUTING.md](docs/CONTRIBUTING.md) |
 
 ---
 
@@ -89,9 +90,11 @@ All API calls go exclusively through `apps/web/src/lib/api.ts`, making it seamle
 ## Scripts
 
 ```bash
-pnpm dev        # Run mock-server + web concurrently
-pnpm lint       # Run ESLint across workspace packages
-pnpm typecheck  # Run TypeScript type checks across workspace packages
-pnpm build      # Build contracts and Next.js production bundle
-pnpm format     # Format files with Prettier
+pnpm dev              # Run mock-server + web concurrently
+pnpm --filter smartcare-backend dev   # Run the Express + MongoDB backend (port 5000)
+pnpm --filter smartcare-backend test  # Run automated backend test suite (10 test scenarios)
+pnpm lint             # Run ESLint across workspace packages
+pnpm typecheck        # Run TypeScript type checks across workspace packages
+pnpm build            # Build contracts, backend, and Next.js production bundle
+pnpm format           # Format files with Prettier
 ```

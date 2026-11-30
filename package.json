@@ -6,11 +6,14 @@
   "workspaces": [
     "apps/*",
     "services/*",
-    "packages/*"
+    "packages/*",
+    "backend"
   ],
   "scripts": {
-    "dev": "concurrently \"pnpm --filter mock-server dev\" \"pnpm --filter web dev\"",
-    "build": "pnpm --filter contracts build && pnpm --filter web build",
+    "dev": "concurrently -n backend,mock,web -c blue,yellow,green \"pnpm --filter smartcare-backend dev\" \"pnpm --filter mock-server dev\" \"pnpm --filter web dev\"",
+    "dev:backend": "pnpm --filter smartcare-backend dev",
+    "test:backend": "pnpm --filter smartcare-backend test",
+    "build": "pnpm --filter contracts build && pnpm --filter smartcare-backend build && pnpm --filter web build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write ."

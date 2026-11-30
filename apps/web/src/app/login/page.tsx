@@ -1,6 +1,7 @@
 "use client";
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { z } from "zod";
 import { saveAuth } from "@/lib/auth";
 import { authApi, ApiError } from "@/lib/api";
@@ -114,6 +115,13 @@ export default function LoginPage() {
             {loading ? strings.loggingIn : strings.login}
           </button>
         </form>
+
+        <div className="mt-4 text-center text-sm text-gray-600 dark:text-gray-400">
+          Are you a farmer?{" "}
+          <Link href="/register" className="font-bold text-forest-pine dark:text-forest-mint hover:underline">
+            Register here
+          </Link>
+        </div>
 
         <div className="mt-6 rounded-lg bg-forest-mint/30 p-3.5 text-xs text-gray-700 border border-forest-mint dark:border-navy-700 dark:bg-navy-900/80 dark:text-gray-300">
           <p className="mb-1.5 font-bold text-forest-pine dark:text-forest-mint">Demo credentials</p>
