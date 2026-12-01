@@ -1,0 +1,35 @@
+{
+  "model_name": "PolynomialRidgeBaseline",
+  "model_version": "baseline-v1",
+  "trained_at_utc": "2026-12-01T06:09:24.234879+00:00",
+  "dataset_source": "synthetic_sample (procurement_queue_synthetic.csv)",
+  "is_production_ready": false,
+  "disclaimer": "Baseline regression model trained on synthetic sample data for prototype integration; not trained on real government procurement data.",
+  "features": [
+    "trucks_in_queue",
+    "avg_processing_time",
+    "delay_minutes"
+  ],
+  "target": "waiting_time_minutes",
+  "rows_raw": 600,
+  "rows_cleaned": 600,
+  "train_samples": 480,
+  "test_samples": 120,
+  "metrics": {
+    "mae": 2.7823,
+    "rmse": 3.4812,
+    "r2": 0.9995
+  },
+  "candidate_comparison": {
+    "LinearRegression": {
+      "mae": 27.4155,
+      "rmse": 36.5872,
+      "r2": 0.9424
+    },
+    "PolynomialRidgeBaseline": {
+      "mae": 2.7823,
+      "rmse": 3.4812,
+      "r2": 0.9995
+    }
+  }
+}
