@@ -4,7 +4,7 @@
 
 // ── Enums ────────────────────────────────────────────────────
 
-export type UserRole = "operator" | "officer";
+export type UserRole = "operator" | "officer" | "farmer" | "admin";
 
 export type CropType = "wheat" | "paddy" | "mustard";
 
@@ -79,8 +79,12 @@ export interface AuditLog {
 // ── Auth ──────────────────────────────────────────────────────
 
 export interface LoginRequest {
-  username: string;
+  username?: string;
+  identifier?: string;
+  email?: string;
+  phone?: string;
   password: string;
+  rememberMe?: boolean;
 }
 
 export interface LoginResponse {
@@ -89,6 +93,15 @@ export interface LoginResponse {
   username: string;
   centreId?: string;       // set for operators
   centreName?: string;
+  user?: {
+    _id: string;
+    name: string;
+    email: string;
+    phone: string;
+    role: string;
+    isVerified: boolean;
+  };
+  farmer?: FarmerProfile;
 }
 
 // ── API Request / Response shapes ────────────────────────────
@@ -214,30 +227,144 @@ export interface FarmerRegistrationRequest {
   email: string;
   phone: string;
   password: string;
+  confirmPassword?: string;
+  dateOfBirth?: string;
+  gender?: "Male" | "Female" | "Other" | "";
   address: string;
   state: string;
   district: string;
   village: string;
+  pinCode?: string;
   landRecordNumber: string;
+  totalLandArea?: number;
+  cropType?: string;
+  expectedQuantity?: number;
   cropDetails?: CropItem[];
   bankAccountDetails: BankAccountInfo;
 }
 
 export interface FarmerProfile {
   _id: string;
-  userId: string | { _id: string; name: string; email: string; phone: string; role: string; isVerified: boolean };
+  registrationId?: string;
+  userId: string | { _id: string; name: string; email: string; phone: string; role: string; isVerified: boolean; createdAt?: string };
   farmerName: string;
   mobileNumber: string;
+  email?: string;
+  phone?: string;
+  dateOfBirth?: string;
+  gender?: string;
   address: string;
   state: string;
   district: string;
   village: string;
+  pinCode?: string;
   landRecordNumber: string;
+  totalLandArea?: number;
   cropDetails: CropItem[];
   bankAccountDetails: BankAccountInfo;
   verificationStatus: "PENDING" | "VERIFIED" | "REJECTED";
+  landVerificationStatus?: "PENDING" | "VERIFIED" | "REJECTED";
+  landVerificationRef?: string;
+  bankVerificationStatus?: string;
+  isAccountVerified?: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ProcurementCentreItem {
+  _id: string;
+  code: string;
+  centreName: string;
+  location: string;
+  district: string;
+  state: string;
+  capacity: number;
+  availableSlots: number;
+  supportedCrops: string[];
+  operatingHours: string;
+  contactPhone: string;
+}
+
+export interface SlotItem {
+  _id: string;
+  centreId: string;
+  date: string;
+  timeSlot: string;
+  maxCapacity: number;
+  bookedCount: number;
+  remainingCapacity: number;
+  isActive: boolean;
+}
+
+export type BookingStatusType = "PENDING" | "CONFIRMED" | "RESCHEDULED" | "CANCELLED" | "COMPLETED";
+
+export type ProcurementStageKey =
+  | "BOOKING_CONFIRMED"
+  | "FARMER_ARRIVED"
+  | "GATE_IN_COMPLETED"
+  | "WEIGHMENT_IN_PROGRESS"
+  | "QUALITY_INSPECTION"
+  | "PRODUCE_ACCEPTED"
+  | "PAYMENT_PROCESSING"
+  | "PAYMENT_RELEASED";
+
+export interface BookingItem {
+  _id: string;
+  bookingId: string;
+  farmerId: string | FarmerProfile;
+  centreId: string | ProcurementCentreItem;
+  slotId?: string;
+  cropType: string;
+  quantity: number;
+  bookingDate: string;
+  timeSlot: string;
+  bookingStatus: BookingStatusType;
+  currentStage: ProcurementStageKey;
+  tokenNumber: string;
+  qrCodeData: string;
+  actualWeightKg?: number;
+  acceptedQuantity?: number;
+  qualityGrade?: string;
+  qualityNotes?: string;
+  completedAt?: string;
+  cancellationReason?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NotificationItem {
+  _id: string;
+  farmerId: string;
+  bookingId?: string;
+  title: string;
+  notificationType: "IN_APP" | "SMS" | "IVR";
+  channels: Array<"IN_APP" | "SMS" | "IVR">;
+  category: string;
+  message: string;
+  status: string;
+  isRead: boolean;
+  readAt?: string;
+  deliveryTime: string;
+  recipientPhone?: string;
+  createdAt: string;
+}
+
+export interface PaymentItem {
+  _id: string;
+  paymentReferenceId: string;
+  procurementReferenceId: string;
+  farmerId: string;
+  bookingId: string | BookingItem;
+  cropType: string;
+  acceptedQuantity: number;
+  mspRate: number;
+  expectedPayment: number;
+  paymentStatus: "PENDING" | "PROCESSING" | "RELEASED" | "FAILED";
+  transactionReference?: string;
+  bankName: string;
+  accountNumberMasked: string;
+  paymentDate?: string;
+  createdAt: string;
 }
 
 export interface LandVerificationPayload {

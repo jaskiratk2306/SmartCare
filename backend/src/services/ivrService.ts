@@ -5,6 +5,7 @@ export type IvrLanguage = "en" | "hi" | "pa"; // English, Hindi, Punjabi
 
 export interface IvrCallParams {
   farmerId: string | mongoose.Types.ObjectId;
+  bookingId?: string | mongoose.Types.ObjectId;
   mobileNumber: string;
   language?: IvrLanguage;
   type: "BOOKING_STATUS" | "PROCUREMENT_STATUS" | "CUSTOM_ALERT";
@@ -63,7 +64,7 @@ export class IvrService {
     notification: INotification;
     providerResult: IvrProviderResult;
   }> {
-    const { farmerId, mobileNumber, language = "hi", type, data = {} } = params;
+    const { farmerId, bookingId, mobileNumber, language = "hi", type, data = {} } = params;
     const script = this.generateScript(type, language, data);
 
     // Mock Voice Provider Response (Twilio Voice / Exotel simulation)
@@ -79,12 +80,23 @@ export class IvrService {
 
     console.log(`[IVR-GATEWAY] [Call To: ${mobileNumber}] [Lang: ${language}] -> "${script}"`);
 
+    const titleMap: Record<string, string> = {
+      BOOKING_STATUS: "IVR Voice Call: Booking Status",
+      PROCUREMENT_STATUS: "IVR Voice Call: Procurement Status",
+      CUSTOM_ALERT: "IVR Voice Alert",
+    };
+
     // Persist to MongoDB Notification Collection
     const notification = await Notification.create({
       farmerId: new mongoose.Types.ObjectId(farmerId.toString()),
+      ...(bookingId ? { bookingId: new mongoose.Types.ObjectId(bookingId.toString()) } : {}),
+      title: titleMap[type] || "IVR Voice Notification",
       notificationType: "IVR",
+      channels: ["IN_APP", "IVR"],
+      category: "STAGE_UPDATE",
       message: `[Voice Call ${type}] ${script}`,
       status: "DELIVERED",
+      isRead: false,
       recipientPhone: mobileNumber,
       deliveryTime: new Date(),
       metadata: {

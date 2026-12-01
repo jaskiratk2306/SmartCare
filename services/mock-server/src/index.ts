@@ -57,8 +57,16 @@ app.use("/api", async (req, res) => {
       body: ["GET", "HEAD"].includes(req.method) ? undefined : JSON.stringify(req.body),
     });
 
-    const data = await response.json();
-    return res.status(response.status).json(data);
+    const text = await response.text();
+    try {
+      const data = JSON.parse(text);
+      return res.status(response.status).json(data);
+    } catch {
+      return res.status(response.status).json({
+        success: false,
+        message: text || `Upstream backend returned HTTP ${response.status}`,
+      });
+    }
   } catch (err: any) {
     return res.status(503).json({
       success: false,

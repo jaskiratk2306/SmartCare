@@ -10,11 +10,11 @@ Monorepo for the **Operator Console** (`/operator`) and **Officer Dashboard** (`
 
 | Path | Description |
 |------|-------------|
-| `backend` | Production Express + MongoDB REST API server (Auth, Farmers, Integrations, SMS/IVR Notifications) |
-| `apps/web` | Next.js 14 (App Router, TypeScript, Tailwind CSS, Socket.io client, Recharts, `html5-qrcode`, Zod) |
-| `services/mock-server` | Express + Socket.io mock API server (3 centres, 40 farmers, 40 tokens, auto-progression every 8s) |
+| `backend` | Production Express + MongoDB REST API server (Auth, Farmers, Slot Booking, Queue, Notifications, Payments, Integrations) |
+| `apps/web` | Next.js 14 (App Router, TypeScript, Tailwind CSS, Socket.io client, Recharts, `html5-qrcode`, Zod) — includes Farmer Portal (`/farmer/*`), Operator Console (`/operator`), and Officer Dashboard (`/officer`) |
+| `services/mock-server` | Express + Socket.io mock API server & `/api` proxy (port 4000) |
 | `packages/contracts` | Shared TypeScript types for all REST endpoints and Socket.io events |
-| `docs/` | [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md), [API_CONTRACT.md](docs/API_CONTRACT.md) and [CONTRIBUTING.md](docs/CONTRIBUTING.md) |
+| `docs/` | [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md), [SmartCare_Postman_Collection.json](docs/SmartCare_Postman_Collection.json), [API_CONTRACT.md](docs/API_CONTRACT.md) and [CONTRIBUTING.md](docs/CONTRIBUTING.md) |
 
 ---
 
@@ -73,6 +73,15 @@ Open `http://localhost:3000` (redirects to `/login`).
 - KPI cards: Centre Load, Throughput / Hour, Avg. Waiting Time, Queue Length
 - Recharts visualizations: Arrivals vs Capacity, Waiting Time Trend, Throughput by Centre
 - Paginated Audit Log table with action/token/user and date-range filters
+
+### 3. Farmer Portal (`/farmer/*` & `/register`)
+- Role-protected for `farmer`
+- Registration (`/register`) & Dedicated Farmer Login (`/farmer/login`) with Remember Me & Forgot Password
+- Dashboard (`/farmer/dashboard`): Real-time bookings, completed procurements, pending verification, payments, notifications
+- Profile & Details (`/farmer/profile`, `/farmer/details`): Editable personal/address/land/bank details & mock agency/PFMS verification
+- Slot Booking (`/farmer/book-slot`, `/farmer/bookings`): Centre & slot selection with live remaining capacity, reschedule & cancel
+- Live Queue & 8-Stage Tracker (`/farmer/queue`): Real-time queue position, ETA, stage timestamps & multilingual IVR voice updates
+- Notifications (`/farmer/notifications`), History (`/farmer/history`), and MSP Payments (`/farmer/payments`)
 
 ---
 

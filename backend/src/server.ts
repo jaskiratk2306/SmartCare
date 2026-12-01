@@ -1,11 +1,15 @@
 import { createApp } from "./app";
 import { connectDB, disconnectDB } from "./config/db";
 import { config } from "./config/env";
+import { seedInitialData } from "./config/seed";
 
 const startServer = async () => {
   try {
     // Connect to MongoDB
     await connectDB();
+
+    // Seed initial centres & staff accounts if missing
+    await seedInitialData();
 
     const app = createApp();
 
@@ -14,11 +18,9 @@ const startServer = async () => {
       console.log(`🌾 SmartCare Backend Server running in [${config.nodeEnv}] mode`);
       console.log(`🚀 Listening on http://localhost:${config.port}`);
       console.log(`📡 Health Check: http://localhost:${config.port}/health`);
-      console.log(`📖 API Documentation: http://localhost:${config.port}/api/auth`);
       console.log(`====================================================`);
     });
 
-    // Graceful shutdown handling
     const gracefulShutdown = async (signal: string) => {
       console.log(`\n[Server] Received ${signal}. Shutting down gracefully...`);
       server.close(async () => {

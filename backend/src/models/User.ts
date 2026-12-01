@@ -10,6 +10,10 @@ export interface IUser extends Document {
   password: string;
   role: UserRole;
   isVerified: boolean;
+  verificationCode?: string;
+  verificationCodeExpires?: Date;
+  resetPasswordToken?: string;
+  resetPasswordExpires?: Date;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(enteredPassword: string): Promise<boolean>;
@@ -44,7 +48,7 @@ const UserSchema = new Schema<IUser>(
       type: String,
       required: [true, "Password is required"],
       minlength: [6, "Password must be at least 6 characters"],
-      select: false, // Do not return password by default in queries
+      select: false,
     },
     role: {
       type: String,
@@ -56,13 +60,28 @@ const UserSchema = new Schema<IUser>(
       type: Boolean,
       default: false,
     },
+    verificationCode: {
+      type: String,
+      select: false,
+    },
+    verificationCodeExpires: {
+      type: Date,
+      select: false,
+    },
+    resetPasswordToken: {
+      type: String,
+      select: false,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      select: false,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-// Pre-save hook to hash password with bcrypt
 UserSchema.pre<IUser>("save", async function (next) {
   if (!this.isModified("password")) return next();
   try {
@@ -74,15 +93,17 @@ UserSchema.pre<IUser>("save", async function (next) {
   }
 });
 
-// Compare password helper method
 UserSchema.methods.comparePassword = async function (enteredPassword: string): Promise<boolean> {
   return bcrypt.compare(enteredPassword, this.password);
 };
 
-// Safe JSON serialization (never return password)
 UserSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.password;
+  delete obj.verificationCode;
+  delete obj.verificationCodeExpires;
+  delete obj.resetPasswordToken;
+  delete obj.resetPasswordExpires;
   delete obj.__v;
   return obj;
 };

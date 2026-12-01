@@ -14,19 +14,22 @@ export const verifyBankAccount = async (
   try {
     const { accountNumber, ifscCode, bankName, accountHolderName, farmerId } = req.body;
 
+    let resolvedAccountNumber = accountNumber;
+    const farmer = farmerId ? await Farmer.findById(farmerId) : null;
+    if (farmer && (!resolvedAccountNumber || String(resolvedAccountNumber).includes("*"))) {
+      resolvedAccountNumber = farmer.bankAccountDetails.accountNumber;
+    }
+
     const result = await BankService.verifyAccount({
-      accountNumber,
+      accountNumber: resolvedAccountNumber,
       ifscCode,
       bankName,
       accountHolderName,
     });
 
-    if (result.verified && farmerId) {
-      const farmer = await Farmer.findById(farmerId);
-      if (farmer) {
-        farmer.bankAccountDetails.isVerified = true;
-        await farmer.save();
-      }
+    if (result.verified && farmer) {
+      farmer.bankAccountDetails.isVerified = true;
+      await farmer.save();
     }
 
     res.status(200).json({

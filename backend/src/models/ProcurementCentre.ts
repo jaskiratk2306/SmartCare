@@ -1,18 +1,29 @@
 import mongoose, { Document, Schema, Model } from "mongoose";
 
 export interface IProcurementCentre extends Document {
+  code: string;
   centreName: string;
   location: string;
   district: string;
   state: string;
-  capacity: number; // e.g. max tokens/quintals per day
+  capacity: number;
   availableSlots: number;
+  supportedCrops: string[];
+  operatingHours: string;
+  contactPhone: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 const ProcurementCentreSchema = new Schema<IProcurementCentre>(
   {
+    code: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      index: true,
+    },
     centreName: {
       type: String,
       required: [true, "Centre name is required"],
@@ -39,11 +50,23 @@ const ProcurementCentreSchema = new Schema<IProcurementCentre>(
       type: Number,
       required: [true, "Capacity is required"],
       min: [1, "Capacity must be at least 1"],
-      default: 50,
+      default: 40,
     },
     availableSlots: {
       type: Number,
-      default: 50,
+      default: 40,
+    },
+    supportedCrops: {
+      type: [String],
+      default: ["Wheat", "Paddy", "Mustard"],
+    },
+    operatingHours: {
+      type: String,
+      default: "08:00 AM - 06:00 PM",
+    },
+    contactPhone: {
+      type: String,
+      default: "1800-180-1551",
     },
   },
   {

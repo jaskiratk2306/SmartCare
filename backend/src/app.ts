@@ -9,6 +9,12 @@ import { apiLimiter } from "./middleware/rateLimiter";
 // Route imports
 import authRoutes from "./routes/authRoutes";
 import farmerRoutes from "./routes/farmerRoutes";
+import centreRoutes from "./routes/centreRoutes";
+import slotRoutes from "./routes/slotRoutes";
+import bookingRoutes from "./routes/bookingRoutes";
+import queueRoutes from "./routes/queueRoutes";
+import procurementRoutes from "./routes/procurementRoutes";
+import paymentRoutes from "./routes/paymentRoutes";
 import integrationRoutes from "./routes/integrationRoutes";
 import notificationRoutes from "./routes/notificationRoutes";
 import { login } from "./controllers/authController";
@@ -20,7 +26,7 @@ export const createApp = (): Application => {
   app.use(helmet());
   app.use(
     cors({
-      origin: "*", // Allow Next.js frontend and mobile clients
+      origin: "*",
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization", "x-username"],
     })
@@ -57,6 +63,12 @@ export const createApp = (): Application => {
   // Core API Routes
   app.use("/api/auth", authRoutes);
   app.use("/api/farmers", farmerRoutes);
+  app.use("/api/centres", centreRoutes);
+  app.use("/api/slots", slotRoutes);
+  app.use("/api/bookings", bookingRoutes);
+  app.use("/api/queue", queueRoutes);
+  app.use("/api/procurement", procurementRoutes);
+  app.use("/api/payments", paymentRoutes);
   app.use("/api/integrations", integrationRoutes);
   app.use("/api/notifications", notificationRoutes);
 

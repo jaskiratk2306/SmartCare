@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { body } from "express-validator";
 import {
+  getMyNotifications,
+  markNotificationAsRead,
+  markAllNotificationsAsRead,
   triggerSmsNotification,
   triggerIvrCall,
   getNotificationHistory,
@@ -9,6 +12,11 @@ import { authenticateJWT } from "../middleware/auth";
 import { validateRequest } from "../middleware/validate";
 
 const router = Router();
+
+// Protected farmer notification inbox endpoints
+router.get("/", authenticateJWT, getMyNotifications);
+router.patch("/read-all", authenticateJWT, markAllNotificationsAsRead);
+router.patch("/:id/read", authenticateJWT, markNotificationAsRead);
 
 // SMS trigger endpoint
 router.post(

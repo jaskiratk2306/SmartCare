@@ -42,10 +42,25 @@ const MOCK_USERS: Array<LoginResponse & { password: string }> = [
   },
 ];
 
-router.post("/login", (req: Request, res: Response) => {
+router.post("/login", async (req: Request, res: Response) => {
   const { username, password } = req.body as LoginRequest;
   const user = MOCK_USERS.find((u) => u.username === username && u.password === password);
-  if (!user) {
+  if (user) {
+    const { password: _pw, ...userData } = user;
+    const resp: ApiResponse<LoginResponse> = { success: true, data: userData };
+    return res.json(resp);
+  }
+
+  // Forward farmer or DB user login attempts to backend service (port 5000)
+  try {
+    const response = await fetch("http://127.0.0.1:5000/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req.body),
+    });
+    const data = await response.json();
+    return res.status(response.status).json(data);
+  } catch {
     const err: ApiResponse<never> = {
       success: false,
       error: "Invalid username or password",
@@ -53,9 +68,6 @@ router.post("/login", (req: Request, res: Response) => {
     };
     return res.status(401).json(err);
   }
-  const { password: _pw, ...userData } = user;
-  const resp: ApiResponse<LoginResponse> = { success: true, data: userData };
-  return res.json(resp);
 });
 
 export default router;

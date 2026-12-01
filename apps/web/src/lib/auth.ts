@@ -10,17 +10,32 @@ export interface StoredAuth {
   username: string;
   centreId?: string;
   centreName?: string;
+  user?: LoginResponse["user"];
+  farmer?: LoginResponse["farmer"];
 }
 
-export function saveAuth(data: LoginResponse): void {
-  localStorage.setItem(TOKEN_KEY, data.token);
-  localStorage.setItem(USERNAME_KEY, data.username);
-  localStorage.setItem(USER_KEY, JSON.stringify(data));
+export function saveAuth(data: LoginResponse, rememberMe = true): void {
+  if (typeof window === "undefined") return;
+  clearAuth();
+  const storage = rememberMe ? localStorage : sessionStorage;
+  storage.setItem(TOKEN_KEY, data.token);
+  storage.setItem(USERNAME_KEY, data.username);
+  storage.setItem(USER_KEY, JSON.stringify(data));
+}
+
+export function getAuthToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+}
+
+export function getAuthUsername(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(USERNAME_KEY) || sessionStorage.getItem(USERNAME_KEY);
 }
 
 export function getAuth(): StoredAuth | null {
   if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem(USER_KEY);
+  const raw = localStorage.getItem(USER_KEY) || sessionStorage.getItem(USER_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as StoredAuth;
@@ -31,9 +46,11 @@ export function getAuth(): StoredAuth | null {
 
 export function clearAuth(): void {
   if (typeof window === "undefined") return;
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-  localStorage.removeItem(USERNAME_KEY);
+  [localStorage, sessionStorage].forEach((storage) => {
+    storage.removeItem(TOKEN_KEY);
+    storage.removeItem(USER_KEY);
+    storage.removeItem(USERNAME_KEY);
+  });
 }
 
 export function isAuthenticated(): boolean {

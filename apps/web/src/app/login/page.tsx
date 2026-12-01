@@ -34,7 +34,13 @@ export default function LoginPage() {
     try {
       const data = await authApi.login(parsed.data);
       saveAuth(data);
-      router.push(data.role === "operator" ? "/operator" : "/officer");
+      if (data.role === "operator") {
+        router.push("/operator");
+      } else if (data.role === "farmer") {
+        router.push("/farmer/dashboard");
+      } else {
+        router.push("/officer");
+      }
     } catch (err) {
       if (err instanceof ApiError) {
         setError(strings.loginError);
@@ -116,11 +122,17 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-4 text-center text-sm text-gray-600 dark:text-gray-400">
-          Are you a farmer?{" "}
-          <Link href="/register" className="font-bold text-forest-pine dark:text-forest-mint hover:underline">
-            Register here
-          </Link>
+        <div className="mt-4 flex flex-col gap-1.5 text-center text-sm text-gray-600 dark:text-gray-400">
+          <div>
+            Are you a farmer?{" "}
+            <Link href="/farmer/login" className="font-bold text-forest-pine dark:text-forest-mint hover:underline">
+              Farmer Login
+            </Link>{" "}
+            ·{" "}
+            <Link href="/register" className="font-bold text-forest-pine dark:text-forest-mint hover:underline">
+              Register
+            </Link>
+          </div>
         </div>
 
         <div className="mt-6 rounded-lg bg-forest-mint/30 p-3.5 text-xs text-gray-700 border border-forest-mint dark:border-navy-700 dark:bg-navy-900/80 dark:text-gray-300">

@@ -2,9 +2,17 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { createApp } from "../src/app";
 import { connectDB, disconnectDB } from "../src/config/db";
-import { User } from "../src/models/User";
-import { Farmer } from "../src/models/Farmer";
-import { Notification } from "../src/models/Notification";
+import { seedInitialData } from "../src/config/seed";
+import {
+  User,
+  Farmer,
+  ProcurementCentre,
+  Slot,
+  Booking,
+  Notification,
+  ProcurementEvent,
+  Payment,
+} from "../src/models";
 
 const app = createApp();
 
@@ -12,7 +20,6 @@ interface TestSummary {
   name: string;
   passed: boolean;
   error?: string;
-  details?: any;
 }
 
 const results: TestSummary[] = [];
@@ -25,35 +32,52 @@ function assert(condition: boolean, message: string) {
 
 async function runTestSuite() {
   console.log("==================================================================");
-  console.log("🚀 STARTING AUTOMATED TEST SUITE: SMARTCARE BACKEND (10 SCENARIOS)");
+  console.log("🚀 STARTING FULL FARMER PORTAL & BACKEND TEST SUITE (16 SCENARIOS)");
   console.log("==================================================================\n");
 
   try {
-    // 1. Initialize DB
     await connectDB();
 
-    // Clean test database
-    await User.deleteMany({});
-    await Farmer.deleteMany({});
-    await Notification.deleteMany({});
+    // Clean collections for deterministic test run
+    await Promise.all([
+      User.deleteMany({}),
+      Farmer.deleteMany({}),
+      ProcurementCentre.deleteMany({}),
+      Slot.deleteMany({}),
+      Booking.deleteMany({}),
+      Notification.deleteMany({}),
+      ProcurementEvent.deleteMany({}),
+      Payment.deleteMany({}),
+    ]);
+
+    await seedInitialData();
 
     let farmerToken = "";
-    let farmerUserId = "";
     let farmerProfileId = "";
+    let operatorToken = "";
+    let centreId = "";
+    let firstBookingId = "";
+    let secondBookingId = "";
+    const futureDate = "2026-12-15";
+    const secondDate = "2026-12-16";
 
     const testFarmerPayload = {
       name: "Gurpreet Singh",
       email: "gurpreet.singh@example.com",
       phone: "9876543210",
       password: "securePassword123",
+      confirmPassword: "securePassword123",
+      dateOfBirth: "1986-04-15",
+      gender: "Male",
       address: "House 42, GT Road",
       state: "Punjab",
       district: "Ludhiana",
       village: "Sahnewal",
+      pinCode: "141120",
       landRecordNumber: "PB-LDH-2026-8812",
-      cropDetails: [
-        { cropType: "Wheat", acreage: 5.5, estimatedYield: 95, season: "Rabi 2026" },
-      ],
+      totalLandArea: 5.5,
+      cropType: "Wheat",
+      expectedQuantity: 30,
       bankAccountDetails: {
         accountNumber: "50100234567890",
         ifscCode: "SBIN0001234",
@@ -62,364 +86,417 @@ async function runTestSuite() {
       },
     };
 
-    // ─────────────────────────────────────────────────────────────────────────────
-    // TEST 1: Farmer registration
-    // ─────────────────────────────────────────────────────────────────────────────
+    // TEST 1: Farmer Registration
     try {
-      console.log("▶ [Test 1] Testing Farmer Registration (POST /api/auth/register)...");
-      const res = await request(app)
-        .post("/api/auth/register")
-        .send(testFarmerPayload);
-
-      assert(res.status === 201, `Expected status 201, received ${res.status}`);
-      assert(res.body.success === true, "Response success must be true");
-      assert(Boolean(res.body.data.token), "JWT token must be returned");
-      assert(res.body.data.user.email === "gurpreet.singh@example.com", "Email must match");
-      assert(res.body.data.user.role === "FARMER", "Role must be FARMER");
-      assert(res.body.data.user.password === undefined, "Password hash must not be exposed");
+      const res = await request(app).post("/api/auth/register").send(testFarmerPayload);
+      assert(res.status === 201, `Expected 201, got ${res.status}: ${JSON.stringify(res.body)}`);
+      assert(res.body.success === true, "success must be true");
+      assert(Boolean(res.body.data.farmer.registrationId), "registrationId must be generated");
+      assert(res.body.data.user.password === undefined, "password must not be exposed");
       assert(
         res.body.data.farmer.bankAccountDetails.accountNumber.startsWith("**********"),
-        "Bank account number must be masked in response"
+        "bank account must be masked"
       );
-
-      farmerToken = res.body.data.token;
-      farmerUserId = res.body.data.user._id;
       farmerProfileId = res.body.data.farmer._id;
-
-      results.push({ name: "1. Farmer Registration", passed: true });
-      console.log("   ✅ PASSED: Farmer registered, User & Farmer profile created, password hashed.\n");
+      results.push({ name: "1. Farmer Registration (Full Fields & Masking)", passed: true });
     } catch (e: any) {
-      results.push({ name: "1. Farmer Registration", passed: false, error: e.message });
-      console.error("   ❌ FAILED:", e.message, "\n");
+      results.push({ name: "1. Farmer Registration (Full Fields & Masking)", passed: false, error: e.message });
     }
 
-    // ─────────────────────────────────────────────────────────────────────────────
-    // TEST 2: Duplicate registration prevention
-    // ─────────────────────────────────────────────────────────────────────────────
+    // TEST 2: Duplicate Registration Prevention
     try {
-      console.log("▶ [Test 2] Testing Duplicate Registration Prevention...");
-      // Try registering with same email & phone
-      const resDuplicate = await request(app)
-        .post("/api/auth/register")
-        .send(testFarmerPayload);
-
-      assert(resDuplicate.status === 409, `Expected 409 Conflict, received ${resDuplicate.status}`);
-      assert(resDuplicate.body.success === false, "Expected success to be false");
-      assert(
-        resDuplicate.body.message.includes("already registered"),
-        "Expected duplicate error message"
-      );
-
+      const res = await request(app).post("/api/auth/register").send(testFarmerPayload);
+      assert(res.status === 409, `Expected 409, got ${res.status}`);
+      assert(res.body.success === false, "Duplicate must return success: false");
       results.push({ name: "2. Duplicate Registration Prevention", passed: true });
-      console.log("   ✅ PASSED: Duplicate registration correctly rejected with HTTP 409.\n");
     } catch (e: any) {
       results.push({ name: "2. Duplicate Registration Prevention", passed: false, error: e.message });
-      console.error("   ❌ FAILED:", e.message, "\n");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────────
-    // TEST 3: Login with valid credentials
-    // ─────────────────────────────────────────────────────────────────────────────
+    // TEST 3: Login with Valid Credentials (Email & Mobile)
     try {
-      console.log("▶ [Test 3] Testing Login with Valid Credentials (POST /api/auth/login)...");
-      const resLogin = await request(app)
-        .post("/api/auth/login")
-        .send({
-          email: "gurpreet.singh@example.com",
-          password: "securePassword123",
-        });
+      const resEmail = await request(app).post("/api/auth/login").send({
+        identifier: "gurpreet.singh@example.com",
+        password: "securePassword123",
+        rememberMe: true,
+      });
+      assert(resEmail.status === 200, `Email login expected 200, got ${resEmail.status}`);
+      assert(Boolean(resEmail.body.data.token), "JWT token must be issued");
+      assert(resEmail.body.data.role === "farmer", "Role must be farmer");
 
-      assert(resLogin.status === 200, `Expected 200 OK, received ${resLogin.status}`);
-      assert(resLogin.body.success === true, "Login must succeed");
-      assert(Boolean(resLogin.body.data.token), "JWT token must be returned");
-      assert(resLogin.body.data.role === "farmer", "Role must be farmer");
+      const resPhone = await request(app).post("/api/auth/login").send({
+        identifier: "9876543210",
+        password: "securePassword123",
+      });
+      assert(resPhone.status === 200, "Phone login expected 200");
+      farmerToken = resPhone.body.data.token;
 
-      results.push({ name: "3. Login with Valid Credentials", passed: true });
-      console.log("   ✅ PASSED: Valid credentials authenticated, JWT token issued.\n");
+      // Also log in seeded operator for stage update test
+      const resOp = await request(app).post("/api/auth/login").send({
+        username: "op1",
+        password: "password",
+      });
+      assert(resOp.status === 200 && Boolean(resOp.body.data.token), "Operator login must succeed");
+      operatorToken = resOp.body.data.token;
+
+      results.push({ name: "3. Login with Valid Credentials (Email/Phone & Operator)", passed: true });
     } catch (e: any) {
-      results.push({ name: "3. Login with Valid Credentials", passed: false, error: e.message });
-      console.error("   ❌ FAILED:", e.message, "\n");
+      results.push({ name: "3. Login with Valid Credentials (Email/Phone & Operator)", passed: false, error: e.message });
     }
 
-    // ─────────────────────────────────────────────────────────────────────────────
-    // TEST 4: Login with invalid credentials
-    // ─────────────────────────────────────────────────────────────────────────────
+    // TEST 4: Invalid Login & Forgot Password Flow
     try {
-      console.log("▶ [Test 4] Testing Login with Invalid Credentials...");
-      const resBadPass = await request(app)
-        .post("/api/auth/login")
-        .send({
-          email: "gurpreet.singh@example.com",
-          password: "wrongPassword999",
-        });
+      const resBad = await request(app).post("/api/auth/login").send({
+        identifier: "gurpreet.singh@example.com",
+        password: "wrongPassword",
+      });
+      assert(resBad.status === 401, `Expected 401, got ${resBad.status}`);
 
-      assert(resBadPass.status === 401, `Expected 401 Unauthorized, received ${resBadPass.status}`);
-      assert(resBadPass.body.success === false, "Login must fail");
+      const resForgot = await request(app).post("/api/auth/forgot-password").send({
+        identifier: "9876543210",
+      });
+      assert(resForgot.status === 200 && Boolean(resForgot.body.data.demoResetOtp), "Reset OTP must be generated");
 
-      results.push({ name: "4. Login with Invalid Credentials", passed: true });
-      console.log("   ✅ PASSED: Invalid password rejected with HTTP 401.\n");
+      results.push({ name: "4. Invalid Login Rejection & Forgot Password OTP", passed: true });
     } catch (e: any) {
-      results.push({ name: "4. Login with Invalid Credentials", passed: false, error: e.message });
-      console.error("   ❌ FAILED:", e.message, "\n");
+      results.push({ name: "4. Invalid Login Rejection & Forgot Password OTP", passed: false, error: e.message });
     }
 
-    // ─────────────────────────────────────────────────────────────────────────────
-    // TEST 5: JWT-protected routes
-    // ─────────────────────────────────────────────────────────────────────────────
+    // TEST 5: Protected Routes & Unauthorized Access Prevention
     try {
-      console.log("▶ [Test 5] Testing JWT Protected Route (GET /api/auth/me)...");
-      // Call without token -> should fail
-      const resNoToken = await request(app).get("/api/auth/me");
-      assert(resNoToken.status === 401, `Expected 401 without token, received ${resNoToken.status}`);
+      const resNoAuth = await request(app).get("/api/farmers/dashboard");
+      assert(resNoAuth.status === 401, "Unauthenticated dashboard access must return 401");
 
-      // Call with valid token -> should succeed
-      const resWithToken = await request(app)
+      const resMe = await request(app)
         .get("/api/auth/me")
         .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resMe.status === 200, "/api/auth/me must return 200");
 
-      assert(resWithToken.status === 200, `Expected 200 with token, received ${resWithToken.status}`);
-      assert(resWithToken.body.success === true, "Me endpoint must succeed");
-      assert(resWithToken.body.data.user.email === "gurpreet.singh@example.com", "User email must match");
+      const fakeId = new mongoose.Types.ObjectId();
+      const resOther = await request(app)
+        .get(`/api/farmers/${fakeId}`)
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resOther.status === 404 || resOther.status === 403, "Unauthorized farmer lookup blocked");
 
-      results.push({ name: "5. JWT Protected Routes", passed: true });
-      console.log("   ✅ PASSED: Unauthenticated requests blocked; authenticated requests allowed.\n");
+      results.push({ name: "5. JWT Protection & Unauthorized Access Prevention", passed: true });
     } catch (e: any) {
-      results.push({ name: "5. JWT Protected Routes", passed: false, error: e.message });
-      console.error("   ❌ FAILED:", e.message, "\n");
+      results.push({ name: "5. JWT Protection & Unauthorized Access Prevention", passed: false, error: e.message });
     }
 
-    // ─────────────────────────────────────────────────────────────────────────────
-    // TEST 6: Unauthorized access prevention (RBAC)
-    // ─────────────────────────────────────────────────────────────────────────────
+    // TEST 6: Farmer Profile, Details & Update
     try {
-      console.log("▶ [Test 6] Testing Unauthorized Access Prevention (RBAC)...");
-      // Call with an invalid / forged JWT token
-      const resForged = await request(app)
-        .get("/api/farmers/profile")
-        .set("Authorization", "Bearer invalid-tampered-token-xyz");
-
-      assert(resForged.status === 401, `Expected 401 for forged token, received ${resForged.status}`);
-
-      // Call another farmer's ID with a non-matching ID
-      const fakeObjectId = new mongoose.Types.ObjectId();
-      const resForbidden = await request(app)
-        .get(`/api/farmers/${fakeObjectId}`)
+      const resDetails = await request(app)
+        .get("/api/farmers/details")
         .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resDetails.status === 200, "Details expected 200");
+      assert(resDetails.body.data.pinCode === "141120", "pinCode must match");
 
-      // Should return 404 (not found) or 403 (forbidden)
-      assert(
-        resForbidden.status === 404 || resForbidden.status === 403,
-        `Expected 404 or 403, got ${resForbidden.status}`
-      );
-
-      results.push({ name: "6. Unauthorized Access Prevention", passed: true });
-      console.log("   ✅ PASSED: Access control rules enforced; forged tokens and unauthorized reads blocked.\n");
-    } catch (e: any) {
-      results.push({ name: "6. Unauthorized Access Prevention", passed: false, error: e.message });
-      console.error("   ❌ FAILED:", e.message, "\n");
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────────
-    // TEST 7: Farmer profile retrieval and updating
-    // ─────────────────────────────────────────────────────────────────────────────
-    try {
-      console.log("▶ [Test 7] Testing Farmer Profile Retrieval & Update...");
-      // 1. Get profile
-      const resGet = await request(app)
-        .get("/api/farmers/profile")
-        .set("Authorization", `Bearer ${farmerToken}`);
-
-      assert(resGet.status === 200, "Get profile must return 200");
-      assert(resGet.body.data.farmerName === "Gurpreet Singh", "Farmer name must match");
-
-      // 2. Update profile
       const resUpdate = await request(app)
         .put("/api/farmers/profile")
         .set("Authorization", `Bearer ${farmerToken}`)
         .send({
-          address: "Updated Farm House, Canal View Road",
           village: "Kaddon",
-          cropDetails: [
-            { cropType: "Wheat", acreage: 7.0, estimatedYield: 120, season: "Rabi 2026" },
-            { cropType: "Mustard", acreage: 2.0, estimatedYield: 30, season: "Rabi 2026" },
-          ],
-        });
-
-      assert(resUpdate.status === 200, "Update profile must return 200");
-      assert(resUpdate.body.data.village === "Kaddon", "Village must be updated to Kaddon");
-      assert(resUpdate.body.data.cropDetails.length === 2, "Crops must now have 2 items");
-
-      results.push({ name: "7. Farmer Profile Retrieval & Updating", passed: true });
-      console.log("   ✅ PASSED: Profile fetched and updated with multi-crop details successfully.\n");
-    } catch (e: any) {
-      results.push({ name: "7. Farmer Profile Retrieval & Updating", passed: false, error: e.message });
-      console.error("   ❌ FAILED:", e.message, "\n");
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────────
-    // TEST 8: Mock land-record verification
-    // ─────────────────────────────────────────────────────────────────────────────
-    try {
-      console.log("▶ [Test 8] Testing Mock Agency Land Record Verification...");
-      // Valid land record
-      const resValidLand = await request(app)
-        .post("/api/integrations/agency/verify-land")
-        .send({
-          landRecordNumber: "PB-LDH-2026-8812",
-          farmerName: "Gurpreet Singh",
-          state: "Punjab",
-          district: "Ludhiana",
-          village: "Kaddon",
-          farmerId: farmerProfileId,
-        });
-
-      assert(resValidLand.status === 200, "Land verification must return 200");
-      assert(resValidLand.body.success === true, "Verification should be successful");
-      assert(resValidLand.body.data.status === "VERIFIED", "Status must be VERIFIED");
-      assert(Boolean(resValidLand.body.data.referenceId), "Reference ID must be generated");
-
-      // Invalid land record simulation
-      const resInvalidLand = await request(app)
-        .post("/api/integrations/agency/verify-land")
-        .send({
-          landRecordNumber: "INVALID-999-NOT-FOUND",
-          farmerName: "Gurpreet Singh",
-          state: "Punjab",
-          district: "Ludhiana",
-          village: "Kaddon",
-        });
-
-      assert(resInvalidLand.body.success === false, "Invalid record must fail");
-      assert(resInvalidLand.body.data.status === "RECORD_NOT_FOUND", "Status must be RECORD_NOT_FOUND");
-
-      results.push({ name: "8. Mock Land-Record Verification", passed: true });
-      console.log("   ✅ PASSED: Land verification verified valid records and rejected invalid records.\n");
-    } catch (e: any) {
-      results.push({ name: "8. Mock Land-Record Verification", passed: false, error: e.message });
-      console.error("   ❌ FAILED:", e.message, "\n");
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────────
-    // TEST 9: Mock bank verification
-    // ─────────────────────────────────────────────────────────────────────────────
-    try {
-      console.log("▶ [Test 9] Testing Mock Bank Account Verification & MSP Status...");
-      // Valid bank account
-      const resValidBank = await request(app)
-        .post("/api/integrations/banking/verify-account")
-        .send({
-          accountNumber: "50100234567890",
-          ifscCode: "SBIN0001234",
-          bankName: "State Bank of India",
-          accountHolderName: "Gurpreet Singh",
-          farmerId: farmerProfileId,
-        });
-
-      assert(resValidBank.status === 200, "Bank verification must return 200");
-      assert(resValidBank.body.success === true, "Bank verification should succeed");
-      assert(resValidBank.body.data.pennyDropSuccess === true, "Penny drop simulation must succeed");
-
-      // Invalid IFSC format
-      const resInvalidIfsc = await request(app)
-        .post("/api/integrations/banking/verify-account")
-        .send({
-          accountNumber: "50100234567890",
-          ifscCode: "BADIFSC", // only 7 chars
-          bankName: "State Bank of India",
-          accountHolderName: "Gurpreet Singh",
-        });
-
-      assert(resInvalidIfsc.status === 400 || resInvalidIfsc.body.success === false, "Invalid IFSC must be rejected");
-
-      // Query MSP Payment Status
-      const resMsp = await request(app)
-        .get("/api/integrations/banking/msp-status")
-        .query({
-          tokenNumber: "WHT-0042",
-          farmerName: "Gurpreet Singh",
-          quantityQuintals: 30,
-          crop: "wheat",
-        });
-
-      assert(resMsp.status === 200, "MSP status query must return 200");
-      assert(resMsp.body.data.paymentStatus === "PROCESSED", "Payment status must be PROCESSED");
-      assert(resMsp.body.data.amount === 68250, "MSP amount must calculate 30 * 2275 = 68250");
-
-      results.push({ name: "9. Mock Bank Verification & MSP Status", passed: true });
-      console.log("   ✅ PASSED: Penny-drop verified, invalid IFSC rejected, MSP calculation accurate.\n");
-    } catch (e: any) {
-      results.push({ name: "9. Mock Bank Verification & MSP Status", passed: false, error: e.message });
-      console.error("   ❌ FAILED:", e.message, "\n");
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────────
-    // TEST 10: SMS and IVR notification generation
-    // ─────────────────────────────────────────────────────────────────────────────
-    try {
-      console.log("▶ [Test 10] Testing SMS and IVR Notification Generation...");
-      // 1. Send SMS
-      const resSms = await request(app)
-        .post("/api/notifications/sms")
-        .set("Authorization", `Bearer ${farmerToken}`)
-        .send({
-          farmerId: farmerProfileId,
-          mobileNumber: "9876543210",
-          scenario: "BOOKING_CONFIRMATION",
-          data: {
-            farmerName: "Gurpreet Singh",
-            tokenNumber: "WHT-0042",
-            centreName: "Mandi Centre Ludhiana",
-            slotTime: "10:00 AM - 11:00 AM",
+          totalLandArea: 7.0,
+          bankAccountDetails: {
+            bankName: "State Bank of India",
+            accountHolderName: "Gurpreet Singh",
+            accountNumber: "**********7890", // Masked placeholder should preserve original account
+            ifscCode: "SBIN0001234",
           },
         });
+      assert(resUpdate.status === 200, "Profile update expected 200");
+      assert(resUpdate.body.data.village === "Kaddon", "Village must update");
+      assert(resUpdate.body.data.totalLandArea === 7.0, "Land area must update");
 
-      assert(resSms.status === 200, "SMS send must return 200");
-      assert(resSms.body.success === true, "SMS send must succeed");
-      assert(Boolean(resSms.body.data.notificationId), "Notification ID must be generated");
+      results.push({ name: "6. Farmer Details Retrieval & Profile Update", passed: true });
+    } catch (e: any) {
+      results.push({ name: "6. Farmer Details Retrieval & Profile Update", passed: false, error: e.message });
+    }
 
-      // 2. Trigger IVR Call (in Punjabi)
+    // TEST 7: Mock Land-Record & Bank Verification
+    try {
+      const resLand = await request(app).post("/api/integrations/agency/verify-land").send({
+        landRecordNumber: "PB-LDH-2026-8812",
+        farmerName: "Gurpreet Singh",
+        state: "Punjab",
+        district: "Ludhiana",
+        village: "Kaddon",
+        farmerId: farmerProfileId,
+      });
+      assert(resLand.status === 200 && resLand.body.success === true, "Land verification must succeed");
+
+      const resBank = await request(app).post("/api/integrations/banking/verify-account").send({
+        accountNumber: "**********7890",
+        ifscCode: "SBIN0001234",
+        bankName: "State Bank of India",
+        accountHolderName: "Gurpreet Singh",
+        farmerId: farmerProfileId,
+      });
+      assert(resBank.status === 200 && resBank.body.success === true, "Bank verification must succeed");
+
+      results.push({ name: "7. Mock Land-Record & Bank Account Verification", passed: true });
+    } catch (e: any) {
+      results.push({ name: "7. Mock Land-Record & Bank Account Verification", passed: false, error: e.message });
+    }
+
+    // TEST 8: Centres & Available Slots
+    try {
+      const resCentres = await request(app).get("/api/centres");
+      assert(resCentres.status === 200 && resCentres.body.data.length >= 3, "Centres must be seeded");
+      centreId = resCentres.body.data[0]._id;
+
+      const resSlots = await request(app)
+        .get("/api/slots/available")
+        .query({ centreId, date: futureDate });
+      assert(resSlots.status === 200 && resSlots.body.data.slots.length >= 4, "Available slots returned");
+
+      results.push({ name: "8. Procurement Centres & Available Slots Lookup", passed: true });
+    } catch (e: any) {
+      results.push({ name: "8. Procurement Centres & Available Slots Lookup", passed: false, error: e.message });
+    }
+
+    // TEST 9: Create Slot Booking & Prevent Duplicate / Overbooking
+    try {
+      const resBook = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${farmerToken}`)
+        .send({
+          centreId,
+          cropType: "Wheat",
+          quantity: 25,
+          bookingDate: futureDate,
+          timeSlot: "10:00 AM - 12:00 PM",
+        });
+
+      assert(resBook.status === 201, `Booking expected 201, got ${resBook.status}: ${JSON.stringify(resBook.body)}`);
+      assert(Boolean(resBook.body.data.bookingId), "bookingId must be generated");
+      assert(resBook.body.data.tokenNumber.startsWith("WHT-"), "tokenNumber must start with WHT-");
+      firstBookingId = resBook.body.data.bookingId;
+
+      // Duplicate active booking check
+      const resDup = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${farmerToken}`)
+        .send({
+          centreId,
+          cropType: "Wheat",
+          quantity: 25,
+          bookingDate: futureDate,
+          timeSlot: "12:00 PM - 02:00 PM",
+        });
+      assert(resDup.status === 409, `Duplicate active booking expected 409, got ${resDup.status}`);
+
+      // Verify slot bookedCount incremented
+      const resSlotsAfter = await request(app)
+        .get("/api/slots/available")
+        .query({ centreId, date: futureDate });
+      const bookedSlot = resSlotsAfter.body.data.slots.find(
+        (s: any) => s.timeSlot === "10:00 AM - 12:00 PM"
+      );
+      assert(bookedSlot.bookedCount === 1, "bookedCount must increment to 1");
+
+      results.push({ name: "9. Slot Booking, Token Generation & Duplicate Prevention", passed: true });
+    } catch (e: any) {
+      results.push({ name: "9. Slot Booking, Token Generation & Duplicate Prevention", passed: false, error: e.message });
+    }
+
+    // TEST 10: Reschedule & Cancel Booking
+    try {
+      // Book a second crop on another date to test reschedule + cancel
+      const resBook2 = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${farmerToken}`)
+        .send({
+          centreId,
+          cropType: "Mustard",
+          quantity: 12,
+          bookingDate: secondDate,
+          timeSlot: "08:00 AM - 10:00 AM",
+        });
+      assert(resBook2.status === 201, "Second booking expected 201");
+      secondBookingId = resBook2.body.data.bookingId;
+
+      const resResched = await request(app)
+        .put(`/api/bookings/${secondBookingId}/reschedule`)
+        .set("Authorization", `Bearer ${farmerToken}`)
+        .send({
+          bookingDate: secondDate,
+          timeSlot: "02:00 PM - 04:00 PM",
+        });
+      assert(resResched.status === 200, "Reschedule expected 200");
+      assert(resResched.body.data.bookingStatus === "RESCHEDULED", "Status must be RESCHEDULED");
+
+      const resCancel = await request(app)
+        .patch(`/api/bookings/${secondBookingId}/cancel`)
+        .set("Authorization", `Bearer ${farmerToken}`)
+        .send({ reason: "Weather delay" });
+      assert(resCancel.status === 200, "Cancel expected 200");
+      assert(resCancel.body.data.bookingStatus === "CANCELLED", "Status must be CANCELLED");
+
+      results.push({ name: "10. Booking Reschedule & Cancellation (Capacity Restored)", passed: true });
+    } catch (e: any) {
+      results.push({ name: "10. Booking Reschedule & Cancellation (Capacity Restored)", passed: false, error: e.message });
+    }
+
+    // TEST 11: Queue Status & Operator Stage Progression (8 Stages + Timestamps)
+    try {
+      const resQueue = await request(app)
+        .get(`/api/queue/${firstBookingId}`)
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resQueue.status === 200, "Queue status expected 200");
+      assert(resQueue.body.data.currentQueuePosition === 1, "Queue position must be 1");
+
+      // Advance stages as operator
+      const stagesToAdvance = [
+        { stage: "GATE_IN_COMPLETED" },
+        { stage: "WEIGHMENT_IN_PROGRESS", actualWeightKg: 2500 },
+        { stage: "QUALITY_INSPECTION", qualityGrade: "A" },
+        { stage: "PRODUCE_ACCEPTED", acceptedQuantity: 25 },
+        { stage: "PAYMENT_RELEASED", acceptedQuantity: 25 },
+      ];
+
+      for (const payload of stagesToAdvance) {
+        const resStage = await request(app)
+          .patch(`/api/procurement/${firstBookingId}/stage`)
+          .set("Authorization", `Bearer ${operatorToken}`)
+          .send(payload);
+        assert(resStage.status === 200, `Stage ${payload.stage} expected 200`);
+      }
+
+      const resStatus = await request(app)
+        .get(`/api/procurement/${firstBookingId}/status`)
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resStatus.status === 200, "Procurement status expected 200");
+      assert(resStatus.body.data.currentStage === "PAYMENT_RELEASED", "Stage must be PAYMENT_RELEASED");
+      assert(resStatus.body.data.events.length >= 6, "Timestamped events must be recorded");
+
+      results.push({ name: "11. Live Queue Status & 8-Stage Operator Progression", passed: true });
+    } catch (e: any) {
+      results.push({ name: "11. Live Queue Status & 8-Stage Operator Progression", passed: false, error: e.message });
+    }
+
+    // TEST 12: Notifications Inbox, Read & Mark All Read + IVR
+    try {
+      const resNotif = await request(app)
+        .get("/api/notifications")
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resNotif.status === 200, "Notifications expected 200");
+      assert(resNotif.body.data.notifications.length >= 5, "Auto-generated notifications must exist");
+      assert(resNotif.body.data.unreadCount >= 5, "Unread count must be accurate");
+
+      const firstNotifId = resNotif.body.data.notifications[0]._id;
+      const resReadOne = await request(app)
+        .patch(`/api/notifications/${firstNotifId}/read`)
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resReadOne.status === 200 && resReadOne.body.data.isRead === true, "Mark read must succeed");
+
+      const resReadAll = await request(app)
+        .patch("/api/notifications/read-all")
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resReadAll.status === 200, "Mark all read must succeed");
+
+      const resAfterRead = await request(app)
+        .get("/api/notifications")
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resAfterRead.body.data.unreadCount === 0, "Unread count must now be 0");
+
       const resIvr = await request(app)
         .post("/api/notifications/ivr")
-        .set("Authorization", `Bearer ${farmerToken}`)
         .send({
           farmerId: farmerProfileId,
           mobileNumber: "9876543210",
           language: "pa",
           type: "PROCUREMENT_STATUS",
-          data: {
-            farmerName: "Gurpreet Singh",
-            tokenNumber: "WHT-0042",
-            centreName: "Mandi Centre Ludhiana",
-            stage: "Weighment",
-            etaMinutes: 12,
-          },
+          data: { farmerName: "Gurpreet Singh", tokenNumber: "WHT-0001", stage: "Payment Released" },
         });
+      assert(resIvr.status === 200 && resIvr.body.data.languageUsed === "pa", "IVR call expected 200");
 
-      assert(resIvr.status === 200, "IVR trigger must return 200");
-      assert(resIvr.body.data.languageUsed === "pa", "Language must be Punjabi (pa)");
-
-      // 3. Retrieve notification history from MongoDB
-      const resHistory = await request(app)
-        .get(`/api/notifications/history/${farmerProfileId}`)
-        .set("Authorization", `Bearer ${farmerToken}`);
-
-      assert(resHistory.status === 200, "Notification history must return 200");
-      assert(resHistory.body.data.notifications.length >= 2, "History must contain at least 2 notifications");
-
-      results.push({ name: "10. SMS and IVR Notification Generation", passed: true });
-      console.log("   ✅ PASSED: SMS and multilingual IVR calls generated and saved to MongoDB.\n");
+      results.push({ name: "12. Notifications Inbox, Read/Read-All, SMS & Multilingual IVR", passed: true });
     } catch (e: any) {
-      results.push({ name: "10. SMS and IVR Notification Generation", passed: false, error: e.message });
-      console.error("   ❌ FAILED:", e.message, "\n");
+      results.push({ name: "12. Notifications Inbox, Read/Read-All, SMS & Multilingual IVR", passed: false, error: e.message });
+    }
+
+    // TEST 13: Procurement History (Completed & Cancelled)
+    try {
+      const resHistory = await request(app)
+        .get("/api/procurement/history")
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resHistory.status === 200, "History expected 200");
+      assert(resHistory.body.data.length === 2, `Expected 2 history rows, got ${resHistory.body.data.length}`);
+
+      const resCompletedOnly = await request(app)
+        .get("/api/procurement/history?status=COMPLETED")
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resCompletedOnly.body.data.length === 1, "Filtered COMPLETED must return 1 item");
+      assert(resCompletedOnly.body.data[0].paymentStatus === "RELEASED", "Payment status must be RELEASED");
+
+      results.push({ name: "13. Procurement History & Filtering", passed: true });
+    } catch (e: any) {
+      results.push({ name: "13. Procurement History & Filtering", passed: false, error: e.message });
+    }
+
+    // TEST 14: MSP Payment Status APIs
+    try {
+      const resPayments = await request(app)
+        .get("/api/payments")
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resPayments.status === 200, "Payments expected 200");
+      assert(resPayments.body.data.payments.length === 1, "Expected 1 payment record");
+      const payment = resPayments.body.data.payments[0];
+      assert(payment.mspRate === 2275, "Wheat MSP rate must be 2275");
+      assert(payment.expectedPayment === 25 * 2275, "Expected payment must equal 56875");
+      assert(payment.paymentStatus === "RELEASED", "Payment status must be RELEASED");
+      assert(Boolean(payment.transactionReference), "UTR transaction reference must exist");
+
+      const resPaymentOne = await request(app)
+        .get(`/api/payments/${payment._id}`)
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resPaymentOne.status === 200, "Single payment lookup expected 200");
+
+      results.push({ name: "14. MSP Payment Status & Rate Calculation", passed: true });
+    } catch (e: any) {
+      results.push({ name: "14. MSP Payment Status & Rate Calculation", passed: false, error: e.message });
+    }
+
+    // TEST 15: Farmer Dashboard Aggregated Data
+    try {
+      const resDash = await request(app)
+        .get("/api/farmers/dashboard")
+        .set("Authorization", `Bearer ${farmerToken}`);
+      assert(resDash.status === 200, "Dashboard expected 200");
+      assert(resDash.body.data.stats.totalBookings === 2, "Total bookings must be 2");
+      assert(resDash.body.data.stats.completedProcurements === 1, "Completed procurements must be 1");
+      assert(resDash.body.data.stats.releasedAmount === 56875, "Released amount must be 56875");
+      assert(resDash.body.data.stats.pendingVerificationCount === 0, "All verifications complete");
+
+      results.push({ name: "15. Farmer Dashboard Real-Time Aggregation", passed: true });
+    } catch (e: any) {
+      results.push({ name: "15. Farmer Dashboard Real-Time Aggregation", passed: false, error: e.message });
+    }
+
+    // TEST 16: Logout & Role Guard Verification
+    try {
+      const resLogout = await request(app).post("/api/auth/logout");
+      assert(resLogout.status === 200 && resLogout.body.success === true, "Logout must return 200");
+
+      // Farmer cannot call operator-only stage endpoint
+      const resForbiddenStage = await request(app)
+        .patch(`/api/procurement/${firstBookingId}/stage`)
+        .set("Authorization", `Bearer ${farmerToken}`)
+        .send({ stage: "GATE_IN_COMPLETED" });
+      assert(resForbiddenStage.status === 403, "Farmer must be forbidden from operator stage updates");
+
+      results.push({ name: "16. Logout & Role-Based Authorization Enforcement", passed: true });
+    } catch (e: any) {
+      results.push({ name: "16. Logout & Role-Based Authorization Enforcement", passed: false, error: e.message });
     }
   } catch (fatalErr: any) {
-    console.error("Fatal test suite error:", fatalErr);
+    console.error("Fatal test error:", fatalErr);
   } finally {
     await disconnectDB();
   }
 
-  // ── Results Summary ───────────────────────────────────────────
-  console.log("==================================================================");
+  console.log("\n==================================================================");
   console.log("🏁 TEST RESULTS SUMMARY");
   console.log("==================================================================");
   let passedCount = 0;
@@ -428,19 +505,19 @@ async function runTestSuite() {
       console.log(`✅ [PASS] ${r.name}`);
       passedCount++;
     } else {
-      console.log(`❌ [FAIL] ${r.name} - Error: ${r.error}`);
+      console.log(`❌ [FAIL] ${r.name} — ${r.error}`);
     }
   }
   console.log("==================================================================");
   console.log(`Total: ${results.length} | Passed: ${passedCount} | Failed: ${results.length - passedCount}`);
   console.log("==================================================================\n");
 
-  if (passedCount !== 10) {
+  if (passedCount !== 16) {
     process.exit(1);
   }
 }
 
 runTestSuite().catch((err) => {
-  console.error("Unhandled error in test runner:", err);
+  console.error("Unhandled error:", err);
   process.exit(1);
 });

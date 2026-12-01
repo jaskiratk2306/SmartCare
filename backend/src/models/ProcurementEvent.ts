@@ -1,17 +1,22 @@
 import mongoose, { Document, Schema, Model } from "mongoose";
+import { ProcurementStage, PROCUREMENT_STAGES } from "./Booking";
 
 export type ProcurementEventType =
+  | ProcurementStage
   | "GATE_IN"
   | "WEIGHMENT"
   | "QUALITY_CHECK"
   | "ACCEPTED"
-  | "PAYMENT_RELEASED";
+  | "CANCELLED"
+  | "RESCHEDULED";
 
 export interface IProcurementEvent extends Document {
   farmerId: mongoose.Types.ObjectId;
   bookingId: mongoose.Types.ObjectId;
   eventType: ProcurementEventType;
+  stageLabel: string;
   description: string;
+  performedBy?: string;
   timestamp: Date;
   metadata?: Record<string, any>;
   createdAt: Date;
@@ -34,14 +39,32 @@ const ProcurementEventSchema = new Schema<IProcurementEvent>(
     },
     eventType: {
       type: String,
-      enum: ["GATE_IN", "WEIGHMENT", "QUALITY_CHECK", "ACCEPTED", "PAYMENT_RELEASED"],
+      enum: [
+        ...PROCUREMENT_STAGES,
+        "GATE_IN",
+        "WEIGHMENT",
+        "QUALITY_CHECK",
+        "ACCEPTED",
+        "CANCELLED",
+        "RESCHEDULED",
+      ],
       required: true,
       index: true,
+    },
+    stageLabel: {
+      type: String,
+      required: true,
+      trim: true,
     },
     description: {
       type: String,
       required: true,
       trim: true,
+    },
+    performedBy: {
+      type: String,
+      trim: true,
+      default: "System",
     },
     timestamp: {
       type: Date,
@@ -57,6 +80,8 @@ const ProcurementEventSchema = new Schema<IProcurementEvent>(
     timestamps: true,
   }
 );
+
+ProcurementEventSchema.index({ bookingId: 1, timestamp: 1 });
 
 export const ProcurementEvent: Model<IProcurementEvent> =
   mongoose.models.ProcurementEvent ||
