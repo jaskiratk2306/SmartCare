@@ -1,3 +1,4 @@
+
 "use client";
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
@@ -17,8 +18,10 @@ import { Spinner } from "@/components/ui/Spinner";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { farmersApi, ApiError } from "@/lib/api";
+import { useLang } from "@/lib/LanguageContext";
 
 export default function FarmerDashboardPage() {
+  const { t } = useLang();
   const [data, setData] = useState<Awaited<ReturnType<typeof farmersApi.getDashboard>> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -41,10 +44,7 @@ export default function FarmerDashboardPage() {
   }, [loadDashboard]);
 
   return (
-    <FarmerShell
-      title="Farmer Dashboard"
-      subtitle="Overview of your procurement slots, verification status, notifications, and MSP payouts."
-    >
+    <FarmerShell title={t("dashTitle")} subtitle={t("dashSubtitle")}>
       {loading ? (
         <div className="flex justify-center py-16">
           <Spinner size="lg" />
@@ -58,10 +58,10 @@ export default function FarmerDashboardPage() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-forest-mint">
-                  Welcome Back · {data.farmer.registrationId || "Registered Farmer"}
+                  {t("welcomeBack")} · {data.farmer.registrationId || t("registeredFarmer")}
                 </p>
                 <h3 className="mt-1 text-2xl font-black">
-                  Namaste, {data.farmer.farmerName}!
+                  {t("namaste")}, {data.farmer.farmerName}!
                 </h3>
                 <p className="mt-1 text-sm text-forest-mint/90">
                   {data.farmer.village}, {data.farmer.district}, {data.farmer.state} · Khasra No:{" "}
@@ -73,13 +73,13 @@ export default function FarmerDashboardPage() {
                   onClick={loadDashboard}
                   className="inline-flex items-center gap-2 rounded-lg bg-white/15 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-white/25"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" /> Refresh
+                  <RefreshCw className="h-3.5 w-3.5" /> {t("refresh")}
                 </button>
                 <Link
                   href="/farmer/book-slot"
                   className="inline-flex items-center gap-2 rounded-lg bg-forest-mint px-4 py-2 text-sm font-black text-forest-pine shadow transition hover:bg-white"
                 >
-                  <CalendarPlus className="h-4 w-4" /> Book Procurement Slot
+                  <CalendarPlus className="h-4 w-4" /> {t("navBook")}
                 </Link>
               </div>
             </div>
@@ -90,7 +90,7 @@ export default function FarmerDashboardPage() {
             <div className="card flex items-start justify-between p-5">
               <div>
                 <p className="text-xs font-bold uppercase text-gray-500 dark:text-gray-400">
-                  Total Bookings
+                  {t("totalBookings")}
                 </p>
                 <p className="mt-2 text-3xl font-black text-gray-900 dark:text-white">
                   {data.stats.totalBookings}
@@ -99,7 +99,7 @@ export default function FarmerDashboardPage() {
                   href="/farmer/bookings"
                   className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-forest-pine hover:underline dark:text-forest-mint"
                 >
-                  View all <ArrowRight className="h-3 w-3" />
+                  {t("viewAll")} <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
               <div className="rounded-xl bg-forest-mint/50 p-3 text-forest-pine dark:bg-navy-700 dark:text-forest-mint">
@@ -110,7 +110,7 @@ export default function FarmerDashboardPage() {
             <div className="card flex items-start justify-between p-5">
               <div>
                 <p className="text-xs font-bold uppercase text-gray-500 dark:text-gray-400">
-                  Completed Procurements
+                  {t("completedProcurements")}
                 </p>
                 <p className="mt-2 text-3xl font-black text-gray-900 dark:text-white">
                   {data.stats.completedProcurements}
@@ -119,7 +119,7 @@ export default function FarmerDashboardPage() {
                   href="/farmer/history"
                   className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-forest-pine hover:underline dark:text-forest-mint"
                 >
-                  View history <ArrowRight className="h-3 w-3" />
+                  {t("viewHistory")} <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
               <div className="rounded-xl bg-emerald-100 p-3 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -130,21 +130,21 @@ export default function FarmerDashboardPage() {
             <div className="card flex items-start justify-between p-5">
               <div>
                 <p className="text-xs font-bold uppercase text-gray-500 dark:text-gray-400">
-                  Pending Verification
+                  {t("pendingVerification")}
                 </p>
                 <p className="mt-2 text-3xl font-black text-gray-900 dark:text-white">
                   {data.stats.pendingVerificationCount}
                 </p>
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   {data.stats.pendingVerificationCount === 0
-                    ? "All records verified"
+                    ? t("allVerified")
                     : data.stats.pendingVerificationItems.join(", ")}
                 </p>
                 <Link
                   href="/farmer/details"
                   className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-forest-pine hover:underline dark:text-forest-mint"
                 >
-                  Verify now <ArrowRight className="h-3 w-3" />
+                  {t("verifyNow")} <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
               <div
@@ -161,13 +161,13 @@ export default function FarmerDashboardPage() {
             <div className="card flex items-start justify-between p-5">
               <div>
                 <p className="text-xs font-bold uppercase text-gray-500 dark:text-gray-400">
-                  Payment Status
+                  {t("paymentStatusLabel")}
                 </p>
                 <p className="mt-2 text-xl font-black text-gray-900 dark:text-white">
                   ₹{data.stats.releasedAmount.toLocaleString("en-IN")}
                 </p>
                 <p className="mt-1 text-xs font-semibold text-gray-500 dark:text-gray-400">
-                  Status:{" "}
+                  {t("statusLabel")}:{" "}
                   <span className="text-forest-pine dark:text-forest-mint">
                     {data.stats.paymentStatus.replace(/_/g, " ")}
                   </span>
@@ -176,7 +176,7 @@ export default function FarmerDashboardPage() {
                   href="/farmer/payments"
                   className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-forest-pine hover:underline dark:text-forest-mint"
                 >
-                  View payouts <ArrowRight className="h-3 w-3" />
+                  {t("viewPayouts")} <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
               <div className="rounded-xl bg-blue-100 p-3 text-blue-700 dark:bg-navy-700 dark:text-blue-300">
@@ -193,13 +193,13 @@ export default function FarmerDashboardPage() {
                 <div className="mb-4 flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-gray-100">
                     <Clock className="h-5 w-5 text-forest-pine dark:text-forest-mint" />
-                    Upcoming Booking
+                    {t("upcomingBooking")}
                   </h3>
                   <Link
                     href="/farmer/bookings"
                     className="text-xs font-bold text-forest-pine hover:underline dark:text-forest-mint"
                   >
-                    Manage Bookings
+                    {t("manageBookings")}
                   </Link>
                 </div>
 
@@ -215,25 +215,25 @@ export default function FarmerDashboardPage() {
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                       <div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">Centre</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{t("centreLabel")}</p>
                         <p className="font-bold text-gray-900 dark:text-gray-100">
                           {(data.upcomingBooking.centreId as any)?.centreName || "Procurement Mandi"}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">Crop & Quantity</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{t("cropAndQty")}</p>
                         <p className="font-bold text-gray-900 dark:text-gray-100">
                           {data.upcomingBooking.cropType} · {data.upcomingBooking.quantity} qtl
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">Date</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{t("dateLabel")}</p>
                         <p className="font-semibold text-gray-800 dark:text-gray-200">
                           {data.upcomingBooking.bookingDate}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">Time Slot</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{t("timeSlotLabel")}</p>
                         <p className="font-semibold text-gray-800 dark:text-gray-200">
                           {data.upcomingBooking.timeSlot}
                         </p>
@@ -244,16 +244,16 @@ export default function FarmerDashboardPage() {
                         href={`/farmer/queue?bookingId=${encodeURIComponent(data.upcomingBooking.bookingId)}`}
                         className="btn-primary py-2 text-xs"
                       >
-                        Track Live Queue & Stage
+                        {t("trackLiveQueue")}
                       </Link>
                     </div>
                   </div>
                 ) : (
                   <div className="py-4">
-                    <EmptyState message="You have no upcoming active bookings." />
+                    <EmptyState message={t("noUpcomingBookings")} />
                     <div className="text-center">
                       <Link href="/farmer/book-slot" className="btn-primary py-2 text-sm">
-                        Book a Procurement Slot
+                        {t("navBook")}
                       </Link>
                     </div>
                   </div>
@@ -266,10 +266,10 @@ export default function FarmerDashboardPage() {
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-gray-100">
                   <Bell className="h-5 w-5 text-forest-pine dark:text-forest-mint" />
-                  Recent Notifications
+                  {t("recentNotifications")}
                   {data.stats.unreadNotificationCount > 0 && (
                     <span className="rounded-full bg-forest-crimson px-2 py-0.5 text-xs font-bold text-white">
-                      {data.stats.unreadNotificationCount} unread
+                      {data.stats.unreadNotificationCount} {t("unreadSuffix")}
                     </span>
                   )}
                 </h3>
@@ -277,7 +277,7 @@ export default function FarmerDashboardPage() {
                   href="/farmer/notifications"
                   className="text-xs font-bold text-forest-pine hover:underline dark:text-forest-mint"
                 >
-                  View All
+                  {t("viewAll")}
                 </Link>
               </div>
 
@@ -307,7 +307,7 @@ export default function FarmerDashboardPage() {
                   ))}
                 </div>
               ) : (
-                <EmptyState message="No notifications yet." />
+                <EmptyState message={t("noNotificationsYet")} />
               )}
             </div>
           </div>

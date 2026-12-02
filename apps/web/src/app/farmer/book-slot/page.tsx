@@ -1,18 +1,23 @@
+
 "use client";
 import { useEffect, useState, FormEvent, useCallback } from "react";
 import Link from "next/link";
 import { CalendarPlus, MapPin, CheckCircle2, Clock } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { ProcurementCentreItem, SlotItem, BookingItem } from "@smartfarmer/contracts";
 import { FarmerShell } from "@/components/layout/FarmerShell";
 import { Spinner } from "@/components/ui/Spinner";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { bookingCentresApi, bookingsApi, farmersApi, ApiError } from "@/lib/api";
+import { useLang } from "@/lib/LanguageContext";
 
 function getTodayStr() {
   return new Date().toISOString().split("T")[0];
 }
 
 export default function BookSlotPage() {
+  const { t } = useLang();
+
   const [centres, setCentres] = useState<ProcurementCentreItem[]>([]);
   const [selectedCentreId, setSelectedCentreId] = useState("");
   const [cropType, setCropType] = useState("Wheat");
@@ -113,10 +118,7 @@ export default function BookSlotPage() {
   const activeCentre = centres.find((c) => c._id === selectedCentreId);
 
   return (
-    <FarmerShell
-      title="Book Procurement Slot"
-      subtitle="Select a procurement mandi centre, choose a date and time slot, and receive your token immediately."
-    >
+    <FarmerShell title={t("bookTitle")} subtitle={t("bookSubtitle")}>
       {loadingCentres ? (
         <div className="flex justify-center py-16">
           <Spinner size="lg" />
@@ -128,7 +130,7 @@ export default function BookSlotPage() {
           <div className="flex items-center gap-3 text-emerald-700 dark:text-emerald-300">
             <CheckCircle2 className="h-8 w-8" />
             <div>
-              <h3 className="text-xl font-black">Procurement Slot Confirmed!</h3>
+              <h3 className="text-xl font-black">{t("slotConfirmed")}</h3>
               <p className="text-xs font-medium">
                 Booking confirmation notification and SMS have been generated.
               </p>
@@ -137,29 +139,31 @@ export default function BookSlotPage() {
 
           <div className="mt-6 grid grid-cols-1 gap-4 rounded-xl border border-gray-200 bg-white p-5 sm:grid-cols-2 dark:border-navy-700 dark:bg-navy-900">
             <div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Booking ID</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t("bookingId")}</p>
               <p className="font-mono text-base font-bold">{confirmedBooking.bookingId}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Token Number</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t("tokenNumber")}</p>
               <p className="inline-block rounded-md bg-forest-pine px-3 py-0.5 font-mono text-lg font-black text-white">
                 {confirmedBooking.tokenNumber}
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Procurement Centre</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t("centre")}</p>
               <p className="font-bold">
                 {(confirmedBooking.centreId as any)?.centreName || activeCentre?.centreName}
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Crop & Quantity</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {t("cropType")} / {t("quantity")}
+              </p>
               <p className="font-bold">
                 {confirmedBooking.cropType} · {confirmedBooking.quantity} Quintals
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Date & Time Slot</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t("bookingDate")}</p>
               <p className="font-semibold">
                 {confirmedBooking.bookingDate} · {confirmedBooking.timeSlot}
               </p>
@@ -172,22 +176,28 @@ export default function BookSlotPage() {
             </div>
           </div>
 
+          {/* QR token */}
+          <div className="mt-6 flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white p-4">
+            <QRCodeSVG value={confirmedBooking.bookingId} size={160} />
+            <p className="text-xs font-semibold text-gray-600">{t("scanQr")}</p>
+          </div>
+
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href={`/farmer/queue?bookingId=${encodeURIComponent(confirmedBooking.bookingId)}`}
               className="btn-primary py-2.5 text-sm"
             >
-              Track Queue Status
+              {t("trackQueue")}
             </Link>
             <Link href="/farmer/bookings" className="btn-secondary py-2.5 text-sm">
-              Go to My Bookings
+              {t("myBookings")}
             </Link>
             <button
               type="button"
               onClick={() => setConfirmedBooking(null)}
               className="btn-sage py-2.5 text-sm"
             >
-              Book Another Slot
+              {t("bookAnother")}
             </button>
           </div>
         </div>
@@ -205,7 +215,7 @@ export default function BookSlotPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="label mb-1">Farmer ID (Auto-linked)</label>
+                <label className="label mb-1">{t("farmerId")}</label>
                 <input
                   className="input bg-gray-100 font-mono text-sm dark:bg-navy-900/60"
                   value={farmerId}
@@ -213,7 +223,7 @@ export default function BookSlotPage() {
                 />
               </div>
               <div>
-                <label className="label mb-1">Procurement Centre *</label>
+                <label className="label mb-1">{t("centre")}</label>
                 <select
                   className="input"
                   value={selectedCentreId}
@@ -228,7 +238,7 @@ export default function BookSlotPage() {
                 </select>
               </div>
               <div>
-                <label className="label mb-1">Crop Type *</label>
+                <label className="label mb-1">{t("cropType")}</label>
                 <select
                   className="input"
                   value={cropType}
@@ -243,7 +253,7 @@ export default function BookSlotPage() {
                 </select>
               </div>
               <div>
-                <label className="label mb-1">Expected Quantity (Quintals) *</label>
+                <label className="label mb-1">{t("quantity")}</label>
                 <input
                   type="number"
                   step="0.5"
@@ -255,7 +265,7 @@ export default function BookSlotPage() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="label mb-1">Booking Date *</label>
+                <label className="label mb-1">{t("bookingDate")}</label>
                 <input
                   type="date"
                   min={getTodayStr()}
@@ -270,7 +280,7 @@ export default function BookSlotPage() {
             {/* Available Time Slots */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="label">Select Available Time Slot *</label>
+                <label className="label">{t("selectSlot")}</label>
                 {loadingSlots && <Spinner size="sm" />}
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -303,11 +313,11 @@ export default function BookSlotPage() {
                               : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                           }`}
                         >
-                          {full ? "Full" : `${slot.remainingCapacity} left`}
+                          {full ? t("full") : `${slot.remainingCapacity} ${t("left")}`}
                         </span>
                       </div>
                       <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
-                        Capacity: {slot.bookedCount} / {slot.maxCapacity} booked
+                        {slot.bookedCount} / {slot.maxCapacity}
                       </p>
                     </button>
                   );
@@ -321,7 +331,7 @@ export default function BookSlotPage() {
               className="btn-primary py-3.5"
             >
               <CalendarPlus className="h-5 w-5" />
-              {submitting ? "Confirming Booking..." : "Confirm Procurement Slot"}
+              {submitting ? t("confirming") : t("confirmSlot")}
             </button>
           </form>
 
@@ -329,7 +339,7 @@ export default function BookSlotPage() {
           <div className="card h-fit">
             <h3 className="mb-3 flex items-center gap-2 text-base font-bold text-gray-900 dark:text-gray-100">
               <MapPin className="h-5 w-5 text-forest-pine dark:text-forest-mint" />
-              Selected Mandi Info
+              {t("centre")}
             </h3>
             {activeCentre ? (
               <div className="flex flex-col gap-3 text-sm">

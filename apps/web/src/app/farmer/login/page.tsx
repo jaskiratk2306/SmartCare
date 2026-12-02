@@ -1,3 +1,4 @@
+
 "use client";
 import { useState, FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -5,11 +6,14 @@ import Link from "next/link";
 import { saveAuth } from "@/lib/auth";
 import { authApi, ApiError } from "@/lib/api";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { Spinner } from "@/components/ui/Spinner";
+import { useLang } from "@/lib/LanguageContext";
 
 function FarmerLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t } = useLang();
   const justRegistered = searchParams.get("registered") === "true";
 
   const [identifier, setIdentifier] = useState("");
@@ -107,7 +111,8 @@ function FarmerLoginForm() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-[#D5F2E3]/60 via-stone-50 to-[#73BA9B]/20 p-4 transition-colors duration-200 dark:from-navy-950 dark:via-navy-900 dark:to-navy-850">
-      <div className="absolute right-4 top-4">
+      <div className="absolute right-4 top-4 flex items-center gap-2">
+        <LanguageSwitcher />
         <ThemeToggle />
       </div>
 
@@ -118,17 +123,17 @@ function FarmerLoginForm() {
           </span>
         </div>
         <h1 className="text-2xl font-black tracking-tight text-forest-pine dark:text-gray-50">
-          SmartCare Farmer Portal
+          {t("portalName")}
         </h1>
         <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-          PS-26032 | Smart Procurement Scheduling & Queue Management
+          {t("portalSubtitle")}
         </p>
       </div>
 
       <div className="card w-full max-w-md border-2 border-gray-200/90 shadow-md dark:border-navy-700 dark:bg-navy-800">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-            {forgotMode ? "Reset Farmer Password" : "Farmer Sign In"}
+            {forgotMode ? t("resetPasswordTitle") : t("farmerSignIn")}
           </h2>
           {forgotMode && (
             <button
@@ -140,7 +145,7 @@ function FarmerLoginForm() {
               }}
               className="text-xs font-bold text-forest-pine hover:underline dark:text-forest-mint"
             >
-              Back to Login
+              {t("backToLogin")}
             </button>
           )}
         </div>
@@ -167,7 +172,7 @@ function FarmerLoginForm() {
           <form onSubmit={handleLogin} className="flex flex-col gap-4">
             <div>
               <label className="label mb-1" htmlFor="identifier">
-                Email or Mobile Number
+                {t("emailOrMobile")}
               </label>
               <input
                 id="identifier"
@@ -183,7 +188,7 @@ function FarmerLoginForm() {
 
             <div>
               <label className="label mb-1" htmlFor="password">
-                Password
+                {t("passwordLabel")}
               </label>
               <input
                 id="password"
@@ -193,7 +198,7 @@ function FarmerLoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
-                placeholder="Enter your password"
+                placeholder="••••••••"
               />
             </div>
 
@@ -205,7 +210,7 @@ function FarmerLoginForm() {
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="h-4 w-4 rounded border-gray-300 text-forest-pine focus:ring-forest-sage"
                 />
-                Remember Me
+                {t("rememberMe")}
               </label>
               <button
                 type="button"
@@ -216,18 +221,18 @@ function FarmerLoginForm() {
                 }}
                 className="font-semibold text-forest-pine hover:underline dark:text-forest-mint"
               >
-                Forgot Password?
+                {t("forgotPassword")}
               </button>
             </div>
 
             <button className="btn-primary mt-1" type="submit" disabled={loading}>
-              {loading ? "Signing In..." : "Sign In to Farmer Portal"}
+              {loading ? t("signingInBtn") : t("signInBtn")}
             </button>
           </form>
         ) : resetStep === "REQUEST" ? (
           <form onSubmit={handleForgotRequest} className="flex flex-col gap-4">
             <div>
-              <label className="label mb-1">Registered Email or Mobile Number</label>
+              <label className="label mb-1">{t("registeredEmailOrMobile")}</label>
               <input
                 className="input font-medium"
                 type="text"
@@ -238,24 +243,24 @@ function FarmerLoginForm() {
               />
             </div>
             <button className="btn-primary" type="submit" disabled={loading}>
-              {loading ? "Sending OTP..." : "Send Reset OTP"}
+              {loading ? t("sendingOtp") : t("sendResetOtp")}
             </button>
           </form>
         ) : (
           <form onSubmit={handleResetSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="label mb-1">6-Digit OTP</label>
+              <label className="label mb-1">{t("digitOtp")}</label>
               <input
                 className="input font-medium"
                 type="text"
                 required
                 value={resetOtp}
                 onChange={(e) => setResetOtp(e.target.value)}
-                placeholder="Enter OTP"
+                placeholder="123456"
               />
             </div>
             <div>
-              <label className="label mb-1">New Password</label>
+              <label className="label mb-1">{t("newPasswordLabel")}</label>
               <input
                 className="input font-medium"
                 type="password"
@@ -263,29 +268,29 @@ function FarmerLoginForm() {
                 minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
+                placeholder="••••••"
               />
             </div>
             <button className="btn-primary" type="submit" disabled={loading}>
-              {loading ? "Resetting..." : "Update Password"}
+              {loading ? t("resetting") : t("updatePassword")}
             </button>
           </form>
         )}
 
         <div className="mt-5 border-t border-gray-100 pt-4 text-center text-sm text-gray-600 dark:border-navy-700 dark:text-gray-400">
-          New farmer on SmartCare?{" "}
+          {t("newFarmerPrompt")}{" "}
           <Link
             href="/register"
             className="font-bold text-forest-pine hover:underline dark:text-forest-mint"
           >
-            Register New Farmer
+            {t("registerNewFarmer")}
           </Link>
         </div>
 
         <div className="mt-3 text-center text-xs text-gray-500 dark:text-gray-400">
-          Are you a Mandi Operator or Officer?{" "}
+          {t("staffPrompt")}{" "}
           <Link href="/login" className="font-semibold text-navy-500 hover:underline dark:text-navy-300">
-            Staff Login →
+            {t("staffLoginLink")}
           </Link>
         </div>
       </div>

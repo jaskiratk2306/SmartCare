@@ -1,12 +1,16 @@
+
 "use client";
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authApi, ApiError } from "@/lib/api";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { useLang } from "@/lib/LanguageContext";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { t } = useLang();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -178,7 +182,8 @@ export default function RegisterPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-[#D5F2E3]/60 via-stone-50 to-[#73BA9B]/20 px-4 py-8 transition-colors duration-200 dark:from-navy-950 dark:via-navy-900 dark:to-navy-850">
-      <div className="absolute right-4 top-4">
+      <div className="absolute right-4 top-4 flex items-center gap-2">
+        <LanguageSwitcher />
         <ThemeToggle />
       </div>
 
@@ -189,10 +194,10 @@ export default function RegisterPage() {
           </span>
         </div>
         <h1 className="text-2xl font-black tracking-tight text-forest-pine dark:text-gray-50">
-          SmartCare Farmer Registration
+          {t("regTitle")}
         </h1>
         <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-          Smart Procurement Scheduling & Queue Management (PS-26032)
+          {t("portalSubtitle")}
         </p>
       </div>
 
@@ -200,17 +205,17 @@ export default function RegisterPage() {
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-4 dark:border-navy-700">
           <div>
             <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-              Create Farmer Account
+              {t("regHeading")}
             </h2>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              One unified account for slot booking, queue tracking, notifications, and MSP payments.
+              {t("regSubheading")}
             </p>
           </div>
           <Link
             href="/farmer/login"
             className="text-sm font-bold text-forest-pine hover:underline dark:text-forest-mint"
           >
-            Already registered? Sign In
+            {t("alreadyRegistered")}
           </Link>
         </div>
 
@@ -255,11 +260,11 @@ export default function RegisterPage() {
             {/* 1. Personal Details */}
             <section>
               <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-forest-pine dark:text-forest-mint">
-                1. Personal Details
+                {t("secPersonal")}
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="label mb-1">Full Name *</label>
+                  <label className="label mb-1">{t("fullName")}</label>
                   <input
                     name="name"
                     className="input font-medium"
@@ -271,7 +276,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="label mb-1">Email Address *</label>
+                  <label className="label mb-1">{t("emailAddress")}</label>
                   <input
                     name="email"
                     className="input font-medium"
@@ -283,7 +288,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="label mb-1">Mobile Number (10 Digits) *</label>
+                  <label className="label mb-1">{t("mobile10")}</label>
                   <input
                     name="phone"
                     className="input font-medium"
@@ -298,7 +303,7 @@ export default function RegisterPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="label mb-1">Date of Birth *</label>
+                    <label className="label mb-1">{t("dob")}</label>
                     <input
                       name="dateOfBirth"
                       className="input font-medium"
@@ -309,7 +314,7 @@ export default function RegisterPage() {
                     />
                   </div>
                   <div>
-                    <label className="label mb-1">Gender *</label>
+                    <label className="label mb-1">{t("gender")}</label>
                     <select
                       name="gender"
                       className="input font-medium"
@@ -323,7 +328,7 @@ export default function RegisterPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="label mb-1">Password *</label>
+                  <label className="label mb-1">{t("passwordLabel")} *</label>
                   <input
                     name="password"
                     className="input font-medium"
@@ -332,11 +337,11 @@ export default function RegisterPage() {
                     minLength={6}
                     value={formData.password}
                     onChange={handleChange}
-                    placeholder="Minimum 6 characters"
+                    placeholder="••••••"
                   />
                 </div>
                 <div>
-                  <label className="label mb-1">Confirm Password *</label>
+                  <label className="label mb-1">{t("confirmPassword")}</label>
                   <input
                     name="confirmPassword"
                     className="input font-medium"
@@ -345,7 +350,7 @@ export default function RegisterPage() {
                     minLength={6}
                     value={formData.confirmPassword}
                     onChange={handleChange}
-                    placeholder="Re-enter password"
+                    placeholder="••••••"
                   />
                 </div>
               </div>
@@ -354,11 +359,11 @@ export default function RegisterPage() {
             {/* 2. Address Details */}
             <section className="border-t border-gray-100 pt-5 dark:border-navy-700">
               <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-forest-pine dark:text-forest-mint">
-                2. Address Details
+                {t("secAddress")}
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="label mb-1">State *</label>
+                  <label className="label mb-1">{t("stateLabel")}</label>
                   <input
                     name="state"
                     className="input font-medium"
@@ -369,7 +374,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="label mb-1">District *</label>
+                  <label className="label mb-1">{t("districtLabel")}</label>
                   <input
                     name="district"
                     className="input font-medium"
@@ -381,7 +386,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="label mb-1">Village *</label>
+                  <label className="label mb-1">{t("villageLabel")}</label>
                   <input
                     name="village"
                     className="input font-medium"
@@ -393,7 +398,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="label mb-1">PIN Code (6 Digits) *</label>
+                  <label className="label mb-1">{t("pinCodeLabel")}</label>
                   <input
                     name="pinCode"
                     className="input font-medium"
@@ -407,7 +412,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="label mb-1">Full Address *</label>
+                  <label className="label mb-1">{t("fullAddress")}</label>
                   <input
                     name="address"
                     className="input font-medium"
@@ -424,11 +429,11 @@ export default function RegisterPage() {
             {/* 3. Agricultural Details */}
             <section className="border-t border-gray-100 pt-5 dark:border-navy-700">
               <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-forest-pine dark:text-forest-mint">
-                3. Agricultural Details
+                {t("secAgri")}
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="label mb-1">Land Record / Khasra No. *</label>
+                  <label className="label mb-1">{t("khasraNo")}</label>
                   <input
                     name="landRecordNumber"
                     className="input font-medium"
@@ -440,7 +445,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="label mb-1">Total Land Area (Acres) *</label>
+                  <label className="label mb-1">{t("landArea")}</label>
                   <input
                     name="totalLandArea"
                     className="input font-medium"
@@ -453,7 +458,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="label mb-1">Primary Crop Type *</label>
+                  <label className="label mb-1">{t("cropType")}</label>
                   <select
                     name="cropType"
                     className="input font-medium"
@@ -469,7 +474,7 @@ export default function RegisterPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="label mb-1">Expected Crop Quantity (Quintals) *</label>
+                  <label className="label mb-1">{t("expectedQty")}</label>
                   <input
                     name="expectedQuantity"
                     className="input font-medium"
@@ -487,11 +492,11 @@ export default function RegisterPage() {
             {/* 4. Bank Details */}
             <section className="border-t border-gray-100 pt-5 dark:border-navy-700">
               <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-forest-pine dark:text-forest-mint">
-                4. Bank Details (For MSP Direct Benefit Transfer)
+                {t("secBank")}
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="label mb-1">Bank Name *</label>
+                  <label className="label mb-1">{t("bankName")}</label>
                   <input
                     name="bankName"
                     className="input font-medium"
@@ -503,7 +508,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="label mb-1">Account Holder Name *</label>
+                  <label className="label mb-1">{t("accountHolder")}</label>
                   <input
                     name="accountHolderName"
                     className="input font-medium"
@@ -515,7 +520,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="label mb-1">Account Number *</label>
+                  <label className="label mb-1">{t("accountNumber")}</label>
                   <input
                     name="accountNumber"
                     className="input font-medium"
@@ -527,7 +532,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="label mb-1">IFSC Code (11 characters) *</label>
+                  <label className="label mb-1">{t("ifscCode")}</label>
                   <input
                     name="ifscCode"
                     className="input font-medium uppercase"
@@ -543,17 +548,17 @@ export default function RegisterPage() {
             </section>
 
             <button className="btn-primary mt-2 py-3.5" type="submit" disabled={loading}>
-              {loading ? "Registering Farmer Account..." : "Complete Farmer Registration"}
+              {loading ? t("registeringBtn") : t("completeReg")}
             </button>
           </form>
         )}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4 text-xs text-gray-500 dark:border-navy-700 dark:text-gray-400">
           <Link href="/farmer/login" className="font-semibold hover:underline">
-            ← Back to Farmer Login
+            {t("backToFarmerLogin")}
           </Link>
           <Link href="/login" className="font-semibold hover:underline">
-            Operator / Officer Login →
+            {t("staffLoginArrow")}
           </Link>
         </div>
       </div>

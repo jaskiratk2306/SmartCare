@@ -1,3 +1,4 @@
+
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,10 +18,13 @@ import {
   X,
 } from "lucide-react";
 import { RoleGuard } from "@/components/layout/RoleGuard";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { notificationsApi } from "@/lib/api";
 import { strings } from "@/lib/i18n";
+import { useLang } from "@/lib/LanguageContext";
+import type { TranslationKey } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 
 interface FarmerShellProps {
@@ -29,20 +33,21 @@ interface FarmerShellProps {
   children: React.ReactNode;
 }
 
-const FARMER_NAV_ITEMS = [
-  { label: "Dashboard", href: "/farmer/dashboard", icon: LayoutDashboard },
-  { label: "My Profile", href: "/farmer/profile", icon: UserCircle },
-  { label: "Farmer Details", href: "/farmer/details", icon: FileBadge },
-  { label: "Book Procurement Slot", href: "/farmer/book-slot", icon: CalendarPlus },
-  { label: "My Bookings", href: "/farmer/bookings", icon: CalendarCheck },
-  { label: "Queue Status", href: "/farmer/queue", icon: Clock },
-  { label: "Notifications", href: "/farmer/notifications", icon: Bell },
-  { label: "Procurement History", href: "/farmer/history", icon: History },
-  { label: "Payment Status", href: "/farmer/payments", icon: IndianRupee },
+const FARMER_NAV_ITEMS: { labelKey: TranslationKey; href: string; icon: any }[] = [
+  { labelKey: "navDashboard", href: "/farmer/dashboard", icon: LayoutDashboard },
+  { labelKey: "navProfile", href: "/farmer/profile", icon: UserCircle },
+  { labelKey: "navDetails", href: "/farmer/details", icon: FileBadge },
+  { labelKey: "navBook", href: "/farmer/book-slot", icon: CalendarPlus },
+  { labelKey: "navBookings", href: "/farmer/bookings", icon: CalendarCheck },
+  { labelKey: "navQueue", href: "/farmer/queue", icon: Clock },
+  { labelKey: "navNotifications", href: "/farmer/notifications", icon: Bell },
+  { labelKey: "navHistory", href: "/farmer/history", icon: History },
+  { labelKey: "navPayments", href: "/farmer/payments", icon: IndianRupee },
 ];
 
 export function FarmerShell({ title, subtitle, children }: FarmerShellProps) {
   const pathname = usePathname();
+  const { t } = useLang();
   const { auth, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState<number>(0);
@@ -118,11 +123,12 @@ export function FarmerShell({ title, subtitle, children }: FarmerShellProps) {
                     {auth.username}
                   </p>
                   <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
-                    Registered Farmer
+                    {t("registeredFarmer")}
                   </p>
                 </div>
               )}
 
+              <LanguageSwitcher />
               <ThemeToggle />
 
               <button
@@ -131,14 +137,14 @@ export function FarmerShell({ title, subtitle, children }: FarmerShellProps) {
                 aria-label="Logout"
               >
                 <LogOut className="h-4 w-4" />
-                Logout
+                {t("logout")}
               </button>
             </div>
           </div>
         </header>
 
         <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6">
-          {/* Desktop Sidebar Navigation (10 items) */}
+          {/* Desktop Sidebar Navigation */}
           <aside className="hidden w-64 shrink-0 lg:block">
             <nav className="sticky top-24 flex flex-col gap-1 rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-navy-700 dark:bg-navy-800">
               {FARMER_NAV_ITEMS.map((item) => {
@@ -157,7 +163,7 @@ export function FarmerShell({ title, subtitle, children }: FarmerShellProps) {
                   >
                     <span className="flex items-center gap-3">
                       <Icon className="h-4 w-4 shrink-0" />
-                      {item.label}
+                      {t(item.labelKey)}
                     </span>
                     {item.href === "/farmer/notifications" && unreadCount > 0 && (
                       <span
@@ -180,7 +186,7 @@ export function FarmerShell({ title, subtitle, children }: FarmerShellProps) {
                 className="mt-2 flex items-center gap-3 rounded-lg border-t border-gray-100 px-3.5 py-2.5 pt-3 text-left text-sm font-semibold text-forest-crimson transition hover:bg-forest-crimson/10 dark:border-navy-700"
               >
                 <LogOut className="h-4 w-4 shrink-0" />
-                Logout
+                {t("logout")}
               </button>
             </nav>
           </aside>
@@ -222,7 +228,7 @@ export function FarmerShell({ title, subtitle, children }: FarmerShellProps) {
                       >
                         <span className="flex items-center gap-3">
                           <Icon className="h-4 w-4" />
-                          {item.label}
+                          {t(item.labelKey)}
                         </span>
                         {item.href === "/farmer/notifications" && unreadCount > 0 && (
                           <span className="rounded-full bg-forest-crimson px-2 py-0.5 text-[11px] font-bold text-white">
@@ -238,7 +244,7 @@ export function FarmerShell({ title, subtitle, children }: FarmerShellProps) {
                   className="mt-4 flex items-center gap-3 rounded-lg border-t border-gray-100 px-3.5 py-3 text-sm font-bold text-forest-crimson dark:border-navy-700"
                 >
                   <LogOut className="h-4 w-4" />
-                  Logout
+                  {t("logout")}
                 </button>
               </div>
             </div>
