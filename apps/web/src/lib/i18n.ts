@@ -97,4 +97,181 @@ export const strings = {
   quality_assay: "Quality Assay",
   accepted_stage: "Accepted",
   rejected_stage: "Rejected",
+
+  // Home Page (PS 26032)
+  home: {
+    brandTitle: "Smart Procurement Platform",
+    brandBadge: "PS 26032",
+    nav: {
+      overview: "Overview",
+      howItWorks: "How it works",
+      dashboards: "Dashboards",
+      impact: "Impact",
+      team: "Team",
+    },
+    hero: {
+      eyebrow: "Dept. of Consumer Affairs • Problem Statement 26032",
+      headline: "From long waits to a scheduled visit",
+      subtext:
+        "Slot-based mandi scheduling, QR gate tokens, and real-time queue visibility for farmers and procurement centres.",
+      operatorCta: "Operator console",
+      officerCta: "Officer dashboard",
+      tokenCardLabel: "Digital Gate Token",
+      tokenCardSample: "WHT-0104",
+      tokenCardSlot: "Slot 10:30 – 11:00 AM",
+      tickerLabel: "Live Queue Ticker",
+    },
+    overview: {
+      heading: "Solving peak-harvest mandi congestion",
+      subheading:
+        "Replacing unscheduled arrivals and multi-day queues with predictable, transparent procurement.",
+      problemTitle: "The Problem Today",
+      problems: [
+        "Hours or days of waiting outside procurement centres",
+        "Crop spoilage from heat, rain, and unshaded queues",
+        "Distress sales to middlemen when queues stall",
+        "Severe peak-harvest congestion and uneven centre load",
+      ],
+      solutionTitle: "Our Scheduled Approach",
+      solutions: [
+        "Register once with Aadhaar-linked farmer verification",
+        "Book a capacity-aware procurement slot in advance",
+        "Receive a scannable QR token for fast gate entry",
+        "Track live queue position, ETA, and stage notifications",
+        "Transparent weighment, quality assay, and payment tracking",
+      ],
+      illustrativeLabel: "Illustrative, not measured data",
+      counters: [
+        { value: 65, suffix: "%", label: "Target wait-time reduction" },
+        { value: 3, suffix: " min", label: "Target gate check-in time" },
+        { value: 6, suffix: " stages", label: "End-to-end tracked flow" },
+        { value: 100, suffix: "%", label: "Digital audit trail" },
+      ],
+    },
+    howItWorks: {
+      heading: "How it works",
+      subheading: "Six clear steps from farmer registration to tracked payment.",
+      steps: [
+        { title: "Register", desc: "Verify farmer profile once via web, mobile, or IVR." },
+        { title: "Book slot", desc: "Pick an available centre and time window." },
+        { title: "Get QR token", desc: "Receive a unique digital token for gate entry." },
+        { title: "Join live queue", desc: "Monitor real-time position and estimated wait." },
+        { title: "Weighment & assay", desc: "Fast digital weighbridge and quality grading." },
+        { title: "Payment tracking", desc: "Follow MSP settlement status transparently." },
+      ],
+    },
+    dashboards: {
+      heading: "Platform interfaces",
+      subheading:
+        "Live previews of every role-based module across the procurement workflow.",
+      availableBadge: "Available",
+      inDevBadge: "In development",
+      openRoute: "Open console",
+      cards: {
+        farmerBooking: {
+          title: "Farmer booking",
+          bullets: [
+            "Multilingual slot booking",
+            "Instant QR token generation",
+            "Live status tracking",
+          ],
+        },
+        operatorConsole: {
+          title: "Operator console",
+          bullets: [
+            "QR scan & manual token lookup",
+            "Rush-hour stage buttons",
+            "Live centre queue panel",
+          ],
+        },
+        liveQueue: {
+          title: "Live queue & ETA",
+          bullets: [
+            "Animated queue positions",
+            "Dynamic wait-time estimates",
+            "Bay-by-bay progress",
+          ],
+        },
+        officerDashboard: {
+          title: "Officer dashboard",
+          bullets: [
+            "Centre load & throughput KPIs",
+            "Congestion alert (>85% load)",
+            "Filterable compliance audit log",
+          ],
+        },
+        smartScheduler: {
+          title: "Smart scheduler",
+          bullets: [
+            "Capacity-aware slot allocation",
+            "Hourly arrival forecasting",
+            "Overflow diversion suggestions",
+          ],
+        },
+        notificationsIvr: {
+          title: "Notifications & IVR",
+          bullets: [
+            "Automated SMS stage alerts",
+            "Voice IVR for feature phones",
+            "Slot reminder broadcasts",
+          ],
+        },
+      },
+    },
+    features: {
+      heading: "Built for real mandi conditions",
+      statement: "Less congestion at peak harvest",
+      statementDesc:
+        "Balanced hourly arrivals keep weighbridges moving, protect grain quality, and give staff clear visibility.",
+      items: [
+        { title: "Multi-channel access", desc: "Web, mobile, and voice IVR support" },
+        { title: "Capacity-aware scheduling", desc: "Prevents overbooking at peak hours" },
+        { title: "QR tokens", desc: "Fast contactless gate verification" },
+        { title: "Real-time queue", desc: "Live Socket.io position & ETA updates" },
+        { title: "Stage notifications", desc: "SMS alerts at every procurement step" },
+        { title: "Payment tracking", desc: "Transparent post-acceptance status" },
+        { title: "Analytics", desc: "Hourly arrival, wait, and throughput charts" },
+        { title: "Audit logs", desc: "Timestamped trail of every stage action" },
+        { title: "Low-bandwidth design", desc: "Lightweight UI for rural connectivity" },
+        { title: "Scalable cloud-native", desc: "Modular monorepo ready for state rollout" },
+      ],
+    },
+    impact: {
+      heading: "Alignment & expected impact",
+      subheading: "Supporting sustainable, equitable agricultural procurement.",
+      outcomesTitle: "Expected Outcomes",
+      outcomes: [
+        "Shorter queues and predictable turnaround times for farmers",
+        "Reduced post-harvest spoilage and fewer distress sales",
+        "Data-driven load balancing for district and state officers",
+      ],
+      sdgs: [
+        { num: "SDG 1", title: "No Poverty", desc: "Protects farmer income by curbing distress sales." },
+        { num: "SDG 2", title: "Zero Hunger", desc: "Reduces grain spoilage during peak procurement." },
+        { num: "SDG 8", title: "Decent Work & Growth", desc: "Improves mandi throughput and staff efficiency." },
+        { num: "SDG 9", title: "Industry & Infrastructure", desc: "Modernizes public procurement logistics." },
+        { num: "SDG 10", title: "Reduced Inequalities", desc: "Fair, transparent first-in-slot access for smallholders." },
+        { num: "SDG 12", title: "Responsible Consumption", desc: "Minimizes post-harvest waste across supply chains." },
+      ],
+    },
+    team: {
+      heading: "Project team",
+      submittedToLabel: "Submitted to",
+      facultyName: "Anurag Tewari",
+      members: [
+        { name: "Naman Katare", module: "Queue Intelligence", initials: "NK" },
+        { name: "Saurabh Kumar Singh", module: "Data and Analytics", initials: "SS" },
+        { name: "Tanmay Joshi", module: "Scheduling Engine", initials: "TJ" },
+        { name: "Aprajita Deep", module: "Farmer Booking Module", initials: "AD" },
+        { name: "Jaskirat Kaur", module: "Operator Console and Officer Dashboard", initials: "JK" },
+        { name: "Shivani Sharma", module: "Backend, Notifications and IVR", initials: "SS" },
+      ],
+    },
+    footer: {
+      title: "Smart Procurement Scheduling and Queue Management Platform for Farmers",
+      ps: "Problem Statement 26032",
+      dept: "Dept. of Consumer Affairs",
+      note: "Capstone project",
+    },
+  },
 };

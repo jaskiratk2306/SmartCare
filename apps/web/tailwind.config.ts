@@ -10,6 +10,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Home Page Government-Tech & Agricultural Tokens
+        home: {
+          green: "#14532D",       // Deep agricultural green (primary)
+          "green-mid": "#166534", // Hover / secondary green
+          "green-soft": "#DCFCE7",// Soft mint tint
+          gold: "#D97706",        // Warm wheat-gold (accent)
+          "gold-light": "#FEF3C7",// Soft wheat wash
+          bg: "#FAF9F5",          // Off-white warm background
+          surface: "#FFFFFF",     // Card surface
+          ink: "#111827",         // Dark primary text
+          muted: "#4B5563",       // Secondary text
+          border: "#E5E7EB",      // Subtle border
+        },
         // Enchanted Forest Palette
         forest: {
           crimson: "#EF233C",    // Color 1: Bright Crimson Red
