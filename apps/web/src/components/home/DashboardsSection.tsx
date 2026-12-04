@@ -42,8 +42,8 @@ export function DashboardsSection() {
     {
       key: "farmerBooking",
       ...dashboards.cards.farmerBooking,
-      available: false,
-      href: undefined,
+      available: true,
+      href: "/farmer/book-slot",
       preview: <FarmerBookingPreview />,
     },
     {
@@ -56,8 +56,8 @@ export function DashboardsSection() {
     {
       key: "liveQueue",
       ...dashboards.cards.liveQueue,
-      available: false,
-      href: undefined,
+      available: true,
+      href: "/farmer/queue",
       preview: <LiveQueuePreview />,
     },
     {
@@ -77,8 +77,8 @@ export function DashboardsSection() {
     {
       key: "notificationsIvr",
       ...dashboards.cards.notificationsIvr,
-      available: false,
-      href: undefined,
+      available: true,
+      href: "/farmer/notifications",
       preview: <NotificationsPreview />,
     },
   ];
