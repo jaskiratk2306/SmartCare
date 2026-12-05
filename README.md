@@ -11,10 +11,11 @@ Monorepo for the **Operator Console** (`/operator`) and **Officer Dashboard** (`
 | Path | Description |
 |------|-------------|
 | `backend` | Production Express + MongoDB REST API server (Auth, Farmers, Slot Booking, Queue, Notifications, Payments, Integrations) |
-| `apps/web` | Next.js 14 (App Router, TypeScript, Tailwind CSS, Socket.io client, Recharts, `html5-qrcode`, Zod) — includes Farmer Portal (`/farmer/*`), Operator Console (`/operator`), and Officer Dashboard (`/officer`) |
+| `apps/web` | Next.js 14 (App Router, TypeScript, Tailwind CSS, Framer Motion, Socket.io client, Recharts, `html5-qrcode`, Zod) — includes Home Page (`/`), Farmer Portal (`/farmer/*`), Operator Console (`/operator`), and Officer Dashboard (`/officer`) |
 | `services/mock-server` | Express + Socket.io mock API server & `/api` proxy (port 4000) |
+| `services/wait-time-ml` | Python FastAPI service for queue wait-time prediction |
 | `packages/contracts` | Shared TypeScript types for all REST endpoints and Socket.io events |
-| `docs/` | [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md), [SmartCare_Postman_Collection.json](docs/SmartCare_Postman_Collection.json), [API_CONTRACT.md](docs/API_CONTRACT.md) and [CONTRIBUTING.md](docs/CONTRIBUTING.md) |
+| `docs/` | [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md), [SmartCare_Postman_Collection.json](docs/SmartCare_Postman_Collection.json), [API_CONTRACT.md](docs/API_CONTRACT.md), [IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md), and [CONTRIBUTING.md](docs/CONTRIBUTING.md) |
 
 ---
 
@@ -41,7 +42,7 @@ pnpm --filter contracts build
 pnpm dev
 ```
 
-Open `http://localhost:3000` (redirects to `/login`).
+Open `http://localhost:3000` to view the public Home Page (`/`), or navigate to `/login`, `/operator`, `/officer`, or `/farmer`.
 
 ---
 
@@ -58,6 +59,13 @@ Open `http://localhost:3000` (redirects to `/login`).
 ---
 
 ## Key Features
+
+### 0. Public Home Page (`/`)
+- Single-page overview with sticky navbar and smooth-scroll anchor links (`#overview`, `#how-it-works`, `#dashboards`, `#impact`, `#team`)
+- Anime-style `.webp` illustrations with hover cross-fade to original `.jpg` photos, inline SVG fallbacks, and `IMAGE_CREDITS.md`
+- Framer Motion scroll animations respecting `prefers-reduced-motion`
+- 6-step animated procurement stepper, SDG impact badges (SDG 1, 2, 8, 9, 10, 12), and team credits
+- Lazy-loaded dashboard mini previews linking to available routes (`/operator`, `/officer`, `/farmer/book-slot`, `/farmer/queue`, `/farmer/notifications`)
 
 ### 1. Operator Console (`/operator`)
 - Role-protected for `operator`
