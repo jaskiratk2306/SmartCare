@@ -2,7 +2,6 @@
 import { useState, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { z } from "zod";
 import { saveAuth } from "@/lib/auth";
 import { authApi, ApiError } from "@/lib/api";
