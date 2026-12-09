@@ -134,6 +134,7 @@ export function DashboardsSection() {
                 <div className="mt-4 border-t border-home-border pt-3">
                   <Link
                     href={card.href}
+                    prefetch
                     className="inline-flex items-center gap-1.5 text-sm font-bold text-home-green hover:underline focus-visible:outline-2 focus-visible:outline-home-green"
                   >
                     {dashboards.openRoute}

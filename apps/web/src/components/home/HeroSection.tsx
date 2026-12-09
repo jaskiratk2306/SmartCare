@@ -72,6 +72,7 @@ export function HeroSection() {
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/operator"
+              prefetch
               aria-label="Open Operator console"
               className="inline-flex items-center gap-2 rounded-xl bg-home-gold px-6 py-3.5 text-base font-bold text-white shadow-md transition hover:bg-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
@@ -81,6 +82,7 @@ export function HeroSection() {
 
             <Link
               href="/officer"
+              prefetch
               aria-label="Open Officer dashboard"
               className="inline-flex items-center gap-2 rounded-xl border-2 border-white/80 bg-white/10 px-6 py-3.5 text-base font-bold text-white backdrop-blur-sm transition hover:bg-white hover:text-home-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >

@@ -293,6 +293,15 @@ function FarmerLoginForm() {
             {t("staffLoginLink")}
           </Link>
         </div>
+
+        <div className="mt-4 text-center">
+          <Link
+            href="/"
+            className="text-xs font-semibold text-forest-pine hover:underline dark:text-forest-mint"
+          >
+            ← Back to Home
+          </Link>
+        </div>
       </div>
     </div>
   );

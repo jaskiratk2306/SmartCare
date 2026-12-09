@@ -71,7 +71,7 @@ export function HowItWorksSection() {
               stroke="#14532D"
               strokeWidth="4"
               strokeLinecap="round"
-              style={{ pathLength: prefersReduced ? 1 : pathLength }}
+              style={prefersReduced ? undefined : { pathLength }}
             />
           </svg>
 

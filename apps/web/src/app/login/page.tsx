@@ -1,5 +1,6 @@
 "use client";
 import { useState, FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { z } from "zod";
@@ -54,6 +55,12 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-[#D5F2E3]/60 via-stone-50 to-[#73BA9B]/20 p-4 transition-colors duration-200 dark:from-navy-950 dark:via-navy-900 dark:to-navy-850">
+      <Link
+        href="/"
+        className="absolute left-4 top-4 rounded-lg border border-gray-200 bg-white/90 px-3 py-1.5 text-sm font-semibold text-forest-pine shadow-sm transition hover:bg-forest-mint/50 dark:border-navy-700 dark:bg-navy-800 dark:text-forest-mint"
+      >
+        ← Back to Home
+      </Link>
       <div className="absolute right-4 top-4">
         <ThemeToggle />
       </div>

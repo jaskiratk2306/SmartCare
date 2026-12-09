@@ -557,6 +557,9 @@ export default function RegisterPage() {
           <Link href="/farmer/login" className="font-semibold hover:underline">
             {t("backToFarmerLogin")}
           </Link>
+          <Link href="/" className="font-semibold text-forest-pine hover:underline dark:text-forest-mint">
+            ← Back to Home
+          </Link>
           <Link href="/login" className="font-semibold hover:underline">
             {t("staffLoginArrow")}
           </Link>
