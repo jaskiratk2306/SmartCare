@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-stone-50 text-gray-900 transition-colors duration-200 dark:bg-navy-950 dark:text-gray-100;
+  }
+  *:focus-visible {
+    @apply outline-2 outline-offset-2 outline-forest-sage dark:outline-forest-mint;
+  }
+}
+
+@layer components {
+  /* Primary Action: Deep Pine Green (#003E1F) */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-forest-pine px-6 py-3 text-base font-bold text-white shadow-sm transition hover:bg-forest-pine-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-forest-pine dark:hover:bg-forest-pine-hover dark:border dark:border-forest-sage/40;
+  }
+  /* Sage Green Accent: (#73BA9B) */
+  .btn-sage {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-forest-sage px-6 py-3 text-base font-black text-forest-pine shadow-sm transition hover:bg-forest-sage-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  /* Secondary: Clean Neutral with Mint / Navy border */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-6 py-3 text-base font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-navy-700 dark:bg-navy-800 dark:text-gray-200 dark:hover:bg-navy-750;
+  }
+  /* Danger / Rejected / Urgent Alert: Crimson (#EF233C) & Cardinal (#D90429) */
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-forest-crimson px-6 py-3 text-base font-bold text-white shadow-sm transition hover:bg-forest-cardinal active:scale-95 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-warning {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500 px-6 py-3 text-base font-bold text-navy-950 shadow-sm transition hover:bg-amber-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .card {
+    @apply rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-colors duration-150 dark:border-navy-700 dark:bg-navy-800;
+  }
+  .input {
+    @apply w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-base shadow-sm transition focus:border-forest-sage focus:outline-none focus:ring-2 focus:ring-forest-sage/30 dark:border-navy-700 dark:bg-navy-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:border-forest-mint dark:focus:ring-forest-mint/30;
+  }
+  .label {
+    @apply block text-sm font-semibold text-gray-700 dark:text-gray-300;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold;
+  }
+}

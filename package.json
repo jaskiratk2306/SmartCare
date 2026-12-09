@@ -1,0 +1,29 @@
+{
+  "name": "smart-farmer-platform",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Smart Procurement Scheduling & Queue Management Platform (PS 26032)",
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,mock,web -c blue,yellow,green \"pnpm --filter smartcare-backend dev\" \"pnpm --filter mock-server dev\" \"pnpm --filter web dev\"",
+    "dev:backend": "pnpm --filter smartcare-backend dev",
+    "test:backend": "pnpm --filter smartcare-backend test",
+    "build": "pnpm --filter contracts build && pnpm --filter smartcare-backend build && pnpm --filter web build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "prettier": "^3.2.5",
+    "eslint": "^8.57.0",
+    "@typescript-eslint/eslint-plugin": "^7.3.1",
+    "@typescript-eslint/parser": "^7.3.1",
+    "typescript": "^5.4.3"
+  }
+}

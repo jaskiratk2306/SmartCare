@@ -1,0 +1,238 @@
+{
+  "info": {
+    "name": "SmartCare Farmer Portal & Backend API",
+    "description": "Complete API collection for SmartCare (PS-26032) Farmer Registration, Login, Dashboard, Profile, Slot Booking, Queue Tracking, Notifications, History, and Payments.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "farmerToken", "value": "" },
+    { "key": "operatorToken", "value": "" },
+    { "key": "centreId", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "farmerId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register Farmer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gurpreet Singh\",\n  \"email\": \"gurpreet@example.com\",\n  \"phone\": \"9876543210\",\n  \"password\": \"password123\",\n  \"confirmPassword\": \"password123\",\n  \"dateOfBirth\": \"1986-05-14\",\n  \"gender\": \"Male\",\n  \"state\": \"Punjab\",\n  \"district\": \"Ludhiana\",\n  \"village\": \"Sahnewal\",\n  \"address\": \"House 42, GT Road\",\n  \"pinCode\": \"141120\",\n  \"landRecordNumber\": \"PB-LDH-2026-9901\",\n  \"totalLandArea\": 5.5,\n  \"cropType\": \"Wheat\",\n  \"expectedQuantity\": 30,\n  \"bankAccountDetails\": {\n    \"bankName\": \"State Bank of India\",\n    \"accountHolderName\": \"Gurpreet Singh\",\n    \"accountNumber\": \"50100234567890\",\n    \"ifscCode\": \"SBIN0001234\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Farmer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"gurpreet@example.com\",\n  \"password\": \"password123\",\n  \"rememberMe\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Farmer Profile & Dashboard",
+      "item": [
+        {
+          "name": "Farmer Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/farmers/dashboard"
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/farmers/profile"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/farmers/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"village\": \"Kaddon\",\n  \"totalLandArea\": 6.5\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Farmer Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/farmers/details"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Slot Booking",
+      "item": [
+        {
+          "name": "List Centres",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/centres"
+          }
+        },
+        {
+          "name": "Get Available Slots",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/slots/available?centreId={{centreId}}&date=2026-12-10"
+          }
+        },
+        {
+          "name": "Create Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"centreId\": \"{{centreId}}\",\n  \"cropType\": \"Wheat\",\n  \"quantity\": 25,\n  \"bookingDate\": \"2026-12-10\",\n  \"timeSlot\": \"10:00 AM - 12:00 PM\"\n}"
+            }
+          }
+        },
+        {
+          "name": "My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/bookings/my-bookings"
+          }
+        },
+        {
+          "name": "Reschedule Booking",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/bookings/{{bookingId}}/reschedule",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingDate\": \"2026-12-11\",\n  \"timeSlot\": \"12:00 PM - 02:00 PM\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel Booking",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Queue, History, Notifications & Payments",
+      "item": [
+        {
+          "name": "Get Queue Status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/queue/{{bookingId}}"
+          }
+        },
+        {
+          "name": "Get Procurement Status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/procurement/{{bookingId}}/status"
+          }
+        },
+        {
+          "name": "Operator Update Stage",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{operatorToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/procurement/{{bookingId}}/stage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stage\": \"PAYMENT_RELEASED\",\n  \"acceptedQuantity\": 25,\n  \"qualityGrade\": \"A\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Procurement History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/procurement/history"
+          }
+        },
+        {
+          "name": "Get Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/notifications"
+          }
+        },
+        {
+          "name": "Mark All Notifications Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/notifications/read-all"
+          }
+        },
+        {
+          "name": "Get Payments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/payments"
+          }
+        }
+      ]
+    }
+  ]
+}
